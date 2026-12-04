@@ -1,483 +1,194 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Divider,
-  Grid,
-  Stack,
-  Typography,
-  alpha,
-} from '@mui/material';
-import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
-import DownloadIcon from '@mui/icons-material/Download';
-import HubOutlinedIcon from '@mui/icons-material/HubOutlined';
-import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
-import TroubleshootOutlinedIcon from '@mui/icons-material/TroubleshootOutlined';
-import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import NextLink from 'next/link';
+import { Box, Button, Container, Grid, Link, Stack, Typography } from '@mui/material';
+import BookCtaButton from '@/components/BookCtaButton';
+import { availability, offers, siteConfig } from '@/lib/site';
+import { projects } from '@/lib/projects';
+import { formatPostDate, posts } from '@/lib/posts';
 
-const skills = ['C#', '.NET', 'SQL', 'React', 'TypeScript', 'Architecture', 'Performance'];
+const review = offers[0];
+const latestPost = posts[0];
 
-const strengths = [
+const clientTypes = [
   {
-    title: 'Systems Architecture',
-    body: 'Designing scalable, maintainable systems across backend services, integrations, and data-heavy business platforms.',
-    icon: <HubOutlinedIcon fontSize="small" />,
+    title: 'Established businesses',
+    body: 'You run a C#/.NET and SQL business application that has become slow, fragile, or hard to change, and you want a clear plan before spending more on it.',
   },
   {
-    title: 'Debugging & Root Cause Analysis',
-    body: 'Digging into complex systems, isolating bottlenecks, and solving issues that impact reliability and speed.',
-    icon: <TroubleshootOutlinedIcon fontSize="small" />,
-  },
-  {
-    title: 'Performance Optimization',
-    body: 'Improving application responsiveness, query efficiency, and operational stability in production environments.',
-    icon: <SpeedOutlinedIcon fontSize="small" />,
-  },
-  {
-    title: 'Cross-Team Leadership',
-    body: 'Working across engineering, product, and stakeholder groups to turn ambiguity into clear technical direction.',
-    icon: <GroupsOutlinedIcon fontSize="small" />,
-  },
-];
-
-const experience = [
-  {
-    years: '2023 — Present',
-    role: 'Principal Software Consultant',
-    company: 'Configit',
-    body: 'Lead implementation work, architecture decisions, integration design, and technical problem-solving across enterprise customer solutions.',
-  },
-  {
-    years: '2019 — 2023',
-    role: 'Senior Software Consultant',
-    company: 'Configit',
-    body: 'Built full-stack SaaS solutions, owned delivery-critical components, supported CI/CD improvements, and helped solve production issues.',
-  },
-  {
-    years: 'Earlier',
-    role: 'Software Engineer',
-    company: 'Enterprise Software',
-    body: 'Developed enterprise applications, improved maintainability, and built a strong foundation in backend logic, frontend systems, and SQL.',
+    title: 'Startup and SaaS teams',
+    body: 'Your product is growing and your team needs senior architecture help: someone to find the weak points and set technical direction.',
   },
 ];
 
 export default function HomePageClient() {
   return (
-    <Box>
-      <HeroSection />
-      <StrengthsSection />
-      <AboutPreviewSection />
-      <ExperienceSection />
-      <CallToActionSection />
+    <Box sx={{ pb: { xs: 10, md: 14 } }}>
+      <Hero />
+      <HomeSection testId="home-who" title="Who I help">
+        <Grid container spacing={{ xs: 4, md: 5 }}>
+          {clientTypes.map((c) => (
+            <Grid key={c.title} size={{ xs: 12, sm: 6 }}>
+              <Typography variant="h5" component="h3" sx={{ mb: 1 }}>
+                {c.title}
+              </Typography>
+              <Typography color="text.secondary">{c.body}</Typography>
+            </Grid>
+          ))}
+        </Grid>
+      </HomeSection>
+
+      <HomeSection testId="home-review" title="Where to start">
+        <Box
+          sx={{
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: 3,
+            p: { xs: 3, md: 4 },
+          }}
+        >
+          <Stack spacing={2}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{ justifyContent: 'space-between', alignItems: { sm: 'baseline' }, gap: 1 }}
+            >
+              <Typography variant="h4" component="h3">
+                {review.name}
+              </Typography>
+              {review.priceLabel ? (
+                <Typography variant="h6" component="p" color="primary" sx={{ whiteSpace: 'nowrap' }}>
+                  {review.priceLabel}
+                </Typography>
+              ) : null}
+            </Stack>
+            <Typography color="text.secondary" sx={{ maxWidth: 620 }}>
+              A fixed-scope look at your .NET and SQL system. You get a written report that ranks
+              what to fix first by impact and effort, and a walkthrough of it with me.
+            </Typography>
+            <Box>
+              <Button component={NextLink} href="/services" variant="text" sx={{ px: 0 }}>
+                What the review includes
+              </Button>
+            </Box>
+          </Stack>
+        </Box>
+      </HomeSection>
+
+      <HomeSection testId="home-work" title="Selected work">
+        <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+          {projects.map((p) => (
+            <Box
+              component="li"
+              key={p.title}
+              sx={{ py: 2.5, borderBottom: 1, borderColor: 'divider', '&:first-of-type': { pt: 0 } }}
+            >
+              <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>
+                <Link component={NextLink} href="/work" underline="hover" color="inherit">
+                  {p.title}
+                </Link>
+              </Typography>
+              <Typography color="text.secondary">{p.context}</Typography>
+            </Box>
+          ))}
+        </Box>
+        <Button component={NextLink} href="/work" variant="text" sx={{ mt: 2, px: 0 }}>
+          Read how each one went
+        </Button>
+      </HomeSection>
+
+      <HomeSection testId="home-latest-post" title="Latest post">
+        <Stack spacing={1}>
+          <Typography variant="body2" color="text.secondary" component="time" dateTime={latestPost.date}>
+            {formatPostDate(latestPost.date)}
+          </Typography>
+          <Typography variant="h5" component="h3">
+            <Link component={NextLink} href={`/blog/${latestPost.slug}`} underline="hover" color="inherit">
+              {latestPost.title}
+            </Link>
+          </Typography>
+          <Typography color="text.secondary" sx={{ maxWidth: 640 }}>
+            {latestPost.description}
+          </Typography>
+        </Stack>
+      </HomeSection>
+
+      <HomeSection testId="home-final-cta" title="Talk it through">
+        <Stack spacing={2.5} sx={{ alignItems: 'flex-start' }}>
+          <Typography variant="h5" component="p" sx={{ fontWeight: 500, maxWidth: 640 }}>
+            Tell me what your system is doing and where it hurts. We&apos;ll work out on a short
+            intro call whether I can help.
+          </Typography>
+          <Typography color="text.secondary" sx={{ maxWidth: 640 }}>
+            {availability}
+          </Typography>
+          <BookCtaButton location="home-footer" size="large" />
+        </Stack>
+      </HomeSection>
     </Box>
   );
 }
 
-function HeroSection() {
+function Hero() {
   return (
-    <Box
-      sx={(theme) => ({
-        position: 'relative',
-        overflow: 'hidden',
-        pt: { xs: 10, md: 15 },
-        pb: { xs: 8, md: 12 },
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          background:
-            theme.palette.mode === 'dark'
-              ? `radial-gradient(circle at 12% 18%, ${alpha(theme.palette.primary.main, 0.28)} 0%, transparent 32%), radial-gradient(circle at 86% 18%, ${alpha(theme.palette.secondary.main, 0.20)} 0%, transparent 30%), radial-gradient(circle at 62% 88%, ${alpha(theme.palette.info.main, 0.12)} 0%, transparent 34%)`
-              : `radial-gradient(circle at 12% 18%, ${alpha(theme.palette.primary.main, 0.12)} 0%, transparent 34%), radial-gradient(circle at 86% 18%, ${alpha(theme.palette.secondary.main, 0.10)} 0%, transparent 32%), radial-gradient(circle at 62% 88%, ${alpha(theme.palette.info.main, 0.10)} 0%, transparent 34%)`,
-        },
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          opacity: theme.palette.mode === 'dark' ? 0.14 : 0.18,
-          backgroundImage:
-            'linear-gradient(rgba(148,163,184,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.22) 1px, transparent 1px)',
-          backgroundSize: '56px 56px',
-          maskImage: 'linear-gradient(to bottom, black 0%, transparent 78%)',
-        },
-      })}
-    >
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-        <Typography
-          component="h1"
-          sx={{
-            position: 'absolute',
-            width: '1px',
-            height: '1px',
-            overflow: 'hidden',
-            clip: 'rect(0 0 0 0)',
-          }}
-        >
-          Nick Huguenard - Principal Software Engineer
-        </Typography>
-        <Grid container spacing={6} sx={{ alignItems: 'center' }} >
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Stack spacing={3}>
-              <Chip
-                label="Principal Software Engineer • Systems Architect • Expert Debugger"
-                color="secondary"
-                variant="outlined"
-                sx={(theme) => ({
-                  alignSelf: 'flex-start',
-                  fontWeight: 600,
-                  border: `1px solid ${alpha(theme.palette.secondary.main, 0.28)}`,
-                  bgcolor:
-                    theme.palette.mode === 'dark'
-                      ? alpha(theme.palette.secondary.main, 0.14)
-                      : alpha(theme.palette.secondary.main, 0.09),
-                })}
-              />
-
-              <Stack spacing={1.25}>
-                <Typography
-                  variant="h1"
-                  sx={{
-                    fontSize: { xs: '2.75rem', md: '4.85rem' },
-                    maxWidth: 820,
-                  }}
-                >
-                  I design and improve{' '}
-                  complex software systems{' '}
-                  through architecture, debugging, and performance.
-                </Typography>
-
-                <Typography
-                  variant="h5"
-                  color="text.secondary"
-                  sx={{ maxWidth: 740, fontWeight: 400, lineHeight: 1.55 }}
-                >
-                  I’m Nick Huguenard, a principal-level software engineer who helps teams make enterprise software more reliable, maintainable, and scalable.
-                </Typography>
-              </Stack>
-
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                <Button
-                  component={Link}
-                  href="/resume"
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  endIcon={<DownloadIcon />}
-                >
-                  View Resume
-                </Button>
-                <Button
-                  component={Link}
-                  href="/about"
-                  variant="outlined"
-                  color="primary"
-                  size="large"
-                  endIcon={<ArrowOutwardIcon />}
-                >
-                  About Me
-                </Button>
-              </Stack>
-
-              <Stack direction="row" sx={{ pt: 1, flexWrap: 'wrap', gap: 1.25 }}>
-                {skills.map((item) => (
-                  <Chip
-                    key={item}
-                    label={item}
-                    variant="outlined"
-                    sx={(theme) => ({
-                      color: 'text.primary',
-                      borderColor:
-                        theme.palette.mode === 'dark'
-                          ? alpha(theme.palette.info.main, 0.22)
-                          : alpha(theme.palette.primary.main, 0.22),
-                      bgcolor:
-                        theme.palette.mode === 'dark'
-                          ? alpha(theme.palette.background.paper, 0.42)
-                          : alpha('#FFFFFF', 0.68),
-                    })}
-                  />
-                ))}
-              </Stack>
-            </Stack>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 5 }}>
-            <HeroFocusCard />
-          </Grid>
-        </Grid>
+    <Box component="section" data-testid="home-hero" sx={{ pt: { xs: 10, md: 16 }, pb: { xs: 8, md: 12 } }}>
+      <Container maxWidth="lg">
+        <Stack spacing={3} sx={{ maxWidth: 900 }}>
+          <Typography color="text.secondary" sx={{ fontWeight: 500 }}>
+            {siteConfig.name}, {siteConfig.role}
+          </Typography>
+          <Typography
+            variant="h1"
+            sx={{ fontSize: { xs: '2.4rem', sm: '3.2rem', md: '4.25rem' }, lineHeight: 1.08 }}
+          >
+            I make slow, fragile .NET and SQL systems fast and dependable again.
+          </Typography>
+          <Typography
+            variant="h5"
+            component="p"
+            color="text.secondary"
+            sx={{ maxWidth: 680, fontWeight: 400, lineHeight: 1.55 }}
+          >
+            I&apos;m Nick Huguenard, an independent consultant and software architect. I help
+            established businesses and growing SaaS teams find what&apos;s slowing their systems
+            down, and fix it.
+          </Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ pt: 1 }}>
+            <BookCtaButton location="home-hero" size="large" />
+            <Button component={NextLink} href="/services" variant="outlined" size="large">
+              See services
+            </Button>
+          </Stack>
+        </Stack>
       </Container>
     </Box>
   );
 }
 
-function HeroFocusCard() {
+function HomeSection({
+  testId,
+  title,
+  children,
+}: {
+  testId: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const headingId = `${testId}-heading`;
   return (
-    <Card
-      sx={(theme) => ({
-        minHeight: 360,
-        position: 'relative',
-        overflow: 'hidden',
-        border:
-          theme.palette.mode === 'dark'
-            ? `1px solid ${alpha(theme.palette.info.main, 0.14)}`
-            : `1px solid ${alpha(theme.palette.primary.main, 0.14)}`,
-        boxShadow:
-          theme.palette.mode === 'dark'
-            ? `0 24px 80px ${alpha('#000000', 0.30)}`
-            : `0 24px 70px ${alpha('#0F172A', 0.10)}`,
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          inset: 0,
-          background:
-            theme.palette.mode === 'dark'
-              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.14)}, transparent 42%), radial-gradient(circle at top right, ${alpha(theme.palette.secondary.main, 0.18)}, transparent 38%)`
-              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)}, transparent 45%), radial-gradient(circle at top right, ${alpha(theme.palette.secondary.main, 0.10)}, transparent 38%)`,
-          pointerEvents: 'none',
-        },
-      })}
-    >
-      <CardContent sx={{ p: 4, position: 'relative' }}>
-        <Stack spacing={3}>
-          <Typography variant="overline" color="info.main">
-            Current Focus
-          </Typography>
-          <Typography variant="h4">
-            Systems that are reliable, fast, and built to evolve.
-          </Typography>
-          <Typography color="text.secondary">
-            I specialize in understanding large existing systems, identifying bottlenecks, and designing improvements that make software easier to scale and maintain.
-          </Typography>
-          <Divider />
-          <Stack spacing={2}>
-            <Stat label="Years of experience" value="10+" />
-            <Stat label="Primary strengths" value="Architecture, debugging, performance" />
-            <Stat label="Core stack" value="C#, .NET, SQL, React, TypeScript" />
-          </Stack>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
-
-function StrengthsSection() {
-  return (
-    <SectionWrapper>
-      <Stack spacing={3} sx={{ mb: 4 }}>
-        <Typography variant="overline" color="info.main">
-          Strengths
-        </Typography>
-        <Typography variant="h2" sx={{ maxWidth: 760 }}>
-          I do my best work where complexity, performance, and ownership meet.
-        </Typography>
-      </Stack>
-
-      <Grid container spacing={3}>
-        {strengths.map((item) => (
-          <Grid size={{ xs: 12, sm: 6 }} key={item.title}>
-            <FeatureCard {...item} />
-          </Grid>
-        ))}
-      </Grid>
-    </SectionWrapper>
-  );
-}
-
-function FeatureCard({ title, body, icon }: { title: string; body: string; icon: React.ReactNode }) {
-  return (
-    <Card
-      sx={(theme) => ({
-        height: '100%',
-        border:
-          theme.palette.mode === 'dark'
-            ? `1px solid ${alpha(theme.palette.divider, 0.92)}`
-            : `1px solid ${alpha(theme.palette.primary.main, 0.10)}`,
-        boxShadow:
-          theme.palette.mode === 'dark'
-            ? `0 18px 60px ${alpha('#000000', 0.18)}`
-            : `0 18px 55px ${alpha('#0F172A', 0.07)}`,
-        '&:hover': {
-          transform: 'translateY(-3px)',
-          borderColor: alpha(theme.palette.secondary.main, theme.palette.mode === 'dark' ? 0.42 : 0.26),
-          boxShadow:
-            theme.palette.mode === 'dark'
-              ? `0 22px 70px ${alpha(theme.palette.secondary.main, 0.13)}`
-              : `0 22px 60px ${alpha(theme.palette.primary.main, 0.10)}`,
-        },
-      })}
-    >
-      <CardContent sx={{ p: 3.5 }}>
-        <Stack spacing={2}>
-          <Box
-            sx={(theme) => ({
-              width: 42,
-              height: 42,
-              borderRadius: 2.25,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'info.main',
-              bgcolor:
-                theme.palette.mode === 'dark'
-                  ? alpha(theme.palette.info.main, 0.10)
-                  : alpha(theme.palette.info.main, 0.11),
-              border: `1px solid ${alpha(theme.palette.info.main, 0.18)}`,
-            })}
-          >
-            {icon}
-          </Box>
-          <Typography variant="h5">{title}</Typography>
-          <Typography color="text.secondary">{body}</Typography>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
-
-function AboutPreviewSection() {
-  return (
-    <SectionWrapper>
-      <Grid container spacing={6} sx={{ alignItems: 'flex-start' }}>
-        <Grid size={{ xs: 12, md: 5 }} >
-          <Stack spacing={2}>
-            <Typography variant="overline" color="info.main">
-              About
-            </Typography>
-            <Typography variant="h2">A principal-level engineer who likes hard problems.</Typography>
-          </Stack>
-        </Grid>
-        <Grid size={{ xs: 12, md: 7 }}>
-          <Stack spacing={2.5}>
-            <Typography color="text.secondary">
-              Over the past decade, I’ve built and improved enterprise SaaS applications, implementation platforms, integration-heavy systems, and performance-sensitive software used in real business environments.
-            </Typography>
-            <Typography color="text.secondary">
-              My work often sits at the intersection of architecture, backend engineering, customer-facing delivery, and deep technical troubleshooting. I enjoy making complex systems more understandable, maintainable, and effective.
-            </Typography>
-            <Typography color="text.secondary">
-              I’m especially interested in staff and principal-level roles where I can contribute through system design, technical leadership, and practical AI-aware product thinking.
-            </Typography>
-          </Stack>
-        </Grid>
-      </Grid>
-    </SectionWrapper >
-  );
-}
-
-function ExperienceSection() {
-  return (
-    <SectionWrapper>
-      <Stack spacing={3} sx={{ mb: 4 }}>
-        <Typography variant="overline" color="info.main">
-          Experience
-        </Typography>
-        <Typography variant="h2">Career highlights</Typography>
-      </Stack>
-
-      <Stack spacing={3}>
-        {experience.map((item) => (
-          <Card
-            key={`${item.role}-${item.years}`}
-            sx={(theme) => ({
-              borderColor:
-                theme.palette.mode === 'dark'
-                  ? alpha(theme.palette.divider, 0.88)
-                  : alpha(theme.palette.primary.main, 0.10),
-            })}
-          >
-            <CardContent sx={{ p: 3.5 }}>
-              <Grid container spacing={3} sx={{ alignItems: 'flex-start' }}>
-                <Grid size={{ xs: 12, md: 3 }}>
-                  <Typography variant="body2" color="info.main" sx={{ fontWight: 600 }}>
-                    {item.years}
-                  </Typography>
-                </Grid>
-                <Grid size={{ xs: 12, md: 9 }}>
-                  <Stack spacing={1}>
-                    <Typography variant="h5">{item.role}</Typography>
-                    <Typography variant="subtitle1">{item.company}</Typography>
-                    <Typography color="text.secondary">{item.body}</Typography>
-                  </Stack>
-                </Grid>
-              </Grid>
-            </CardContent>
-          </Card>
-        ))}
-      </Stack>
-    </SectionWrapper>
-  );
-}
-
-function CallToActionSection() {
-  return (
-    <SectionWrapper>
-      <Card
-        sx={(theme) => ({
-          overflow: 'hidden',
-          border:
-            theme.palette.mode === 'dark'
-              ? `1px solid ${alpha(theme.palette.secondary.main, 0.18)}`
-              : `1px solid ${alpha(theme.palette.primary.main, 0.13)}`,
-          background:
-            theme.palette.mode === 'dark'
-              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.14)}, ${alpha(theme.palette.secondary.main, 0.08)} 42%, ${alpha(theme.palette.background.paper, 0.76)})`
-              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.07)}, ${alpha(theme.palette.secondary.main, 0.05)} 42%, ${alpha('#FFFFFF', 0.84)})`,
-        })}
+    <Container component="section" maxWidth="lg" data-testid={testId} aria-labelledby={headingId}>
+      <Grid
+        container
+        spacing={{ xs: 3, md: 6 }}
+        sx={{ borderTop: 1, borderColor: 'divider', py: { xs: 6, md: 8 } }}
       >
-        <CardContent sx={{ p: { xs: 3.5, md: 5 } }}>
-          <Grid container spacing={4} sx={{ alignItems: 'center' }}>
-            <Grid size={{ xs: 12, md: 8 }}>
-              <Stack spacing={1.5}>
-                <Typography variant="overline" color="info.main">
-                  Next step
-                </Typography>
-                <Typography variant="h3">Interested in working together?</Typography>
-                <Typography color="text.secondary">
-                  I’m open to staff, principal, and architecture-focused opportunities where I can help build reliable platforms and solve technically difficult problems.
-                </Typography>
-              </Stack>
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Stack direction={{ xs: 'column', sm: 'row', md: 'column' }} spacing={2}>
-                <Button component={Link} href="/contact" variant="contained" color="primary" size="large">
-                  Get in touch
-                </Button>
-                <Button component={Link} href="/resume" variant="outlined" color="primary" size="large">
-                  Download resume
-                </Button>
-              </Stack>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-    </SectionWrapper>
-  );
-}
-
-function SectionWrapper({ children }: { children: React.ReactNode }) {
-  return (
-    <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
-      {children}
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Typography id={headingId} variant="h4" component="h2">
+            {title}
+          </Typography>
+        </Grid>
+        <Grid size={{ xs: 12, md: 8 }}>{children}</Grid>
+      </Grid>
     </Container>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <Stack spacing={0.5}>
-      <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-        {label}
-      </Typography>
-      <Typography variant="body1">{value}</Typography>
-    </Stack>
   );
 }
