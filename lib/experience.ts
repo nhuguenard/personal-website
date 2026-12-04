@@ -71,12 +71,12 @@ export const roles: Role[] = [
     dates: '2013 — 2016',
     logo: '/universal-avionics-logo.png',
     summary:
-      'Built software for high-reliability avionics testing environments where quality, verification, repeatability, and measurement precision mattered.',
-    tags: ['Testing Tools', 'Fault Isolation', 'Reliability', 'Automation'],
+      'Built software for high-reliability avionics testing environments where quality, verification, repeatability, and diagnostic precision mattered.',
+    tags: ['Testing Tools', 'Diagnostics', 'Reliability', 'Automation'],
     highlights: [
       'Developed automated testing software used to validate avionics hardware functionality.',
       'Maintained and enhanced shared testing libraries used across multiple avionics validation systems.',
-      'Built verification tools that improved reliability of automated testing processes.',
+      'Built diagnostic tools that improved reliability of automated testing processes.',
       'Worked within a high-reliability engineering environment requiring strict quality and verification standards.',
     ],
   },

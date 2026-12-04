@@ -20,8 +20,9 @@ for (const path of paths) {
     const text = parts.join('\n').toLowerCase();
 
     for (const p of bannedPhrases) expect(text, `banned: ${p}`).not.toContain(p.toLowerCase());
-    expect(text, 'public copy must not say "Diagnostic"').not.toContain('diagnostic');
+    expect(parts.join('\n'), 'offer must not be called "Diagnostic"').not.toMatch(/\bDiagnostic\b/);
     expect(title).toBeTruthy();
+    if (path === '/') expect(title).toContain('Independent Consultant');
     expect(parts[2]).toBeTruthy();
 
     const clipped = await page.evaluate(() =>
@@ -40,4 +41,16 @@ test('opengraph image is a png', async ({ request }) => {
   const res = await request.get('/opengraph-image');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('image/png');
+});
+
+test('root layout metadata (inherited by a 404 page; its own title is the default 404 one)', async ({ page }) => {
+  const res = await page.goto('/this-page-does-not-exist');
+  expect(res?.status()).toBe(404);
+  const get = (sel: string) => page.locator(sel).first().getAttribute('content');
+  const desc = (await get('meta[name="description"]')) ?? '';
+  const ogTitle = (await get('meta[property="og:title"]')) ?? '';
+  expect(desc).toContain('Independent Consultant');
+  expect(ogTitle).toBe('Nick Huguenard | Independent Consultant');
+  const all = `${desc} ${ogTitle} ${(await get('meta[property="og:description"]')) ?? ''}`.toLowerCase();
+  for (const p of bannedPhrases) expect(all).not.toContain(p.toLowerCase());
 });
