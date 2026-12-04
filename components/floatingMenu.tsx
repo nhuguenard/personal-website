@@ -15,6 +15,7 @@ import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlin
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import { navItems, primaryCta } from '@/lib/site';
+import BookCtaButton from '@/components/BookCtaButton';
 
 const navIcons: Record<string, React.ReactNode> = {
   '/': <HomeOutlinedIcon fontSize="small" />,
@@ -95,9 +96,8 @@ export default function FloatingDockNav({ activePath }: FloatingDockNavProps) {
             />
           ))}
 
-          <Box
-            component={Link}
-            href={primaryCta.href}
+          <BookCtaButton
+            location="dock"
             aria-label={primaryCta.label}
             sx={{
               display: 'inline-flex',
@@ -113,10 +113,13 @@ export default function FloatingDockNav({ activePath }: FloatingDockNavProps) {
               color: 'primary.contrastText',
               fontWeight: 600,
               fontSize: '0.875rem',
+              lineHeight: 'inherit',
+              textTransform: 'none',
+              boxShadow: 'none',
               textDecoration: 'none',
               whiteSpace: 'nowrap',
               transition: 'background-color 150ms ease',
-              '&:hover': { bgcolor: 'primary.dark' },
+              '&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' },
               '&:focus-visible': {
                 outline: focusRing,
                 outlineOffset: 3,
@@ -129,7 +132,7 @@ export default function FloatingDockNav({ activePath }: FloatingDockNavProps) {
             <Box component="span" sx={{ display: labelOnly }}>
               {primaryCta.label}
             </Box>
-          </Box>
+          </BookCtaButton>
 
           <Box
             aria-hidden
