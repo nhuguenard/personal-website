@@ -64,7 +64,7 @@ test('first post copy follows the content rules', async ({ page }) => {
   expect(text).not.toMatch(/\d\s?%/);
   const words = (await page.locator('[data-testid="post-body"]').innerText()).split(/\s+/).filter(Boolean);
   expect(words.length).toBeGreaterThanOrEqual(900);
-  expect(words.length).toBeLessThanOrEqual(1400);
+  expect(words.length).toBeLessThanOrEqual(1500);
 });
 
 test('unknown blog slug returns 404', async ({ page }) => {

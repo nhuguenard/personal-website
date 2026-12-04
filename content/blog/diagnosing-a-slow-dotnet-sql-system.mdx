@@ -25,7 +25,7 @@ If there is an APM tool in place (Application Insights, OpenTelemetry, or simila
 
 If the time is in SQL, I want the actual execution plans, not guesses. Query Store, when enabled, is the best place to start: it keeps query text, plans, and runtime statistics over time, so you can see which queries use the most total duration or CPU and whether a plan changed around the time things got worse.
 
-In the plans I look for the usual signs: scans on large tables where a seek was expected, large gaps between estimated and actual row counts, key lookups repeated thousands of times, and implicit conversions (a `varchar` column compared to an `nvarchar` parameter is a classic) that prevent an index from being used. A plan that is fast for one parameter value and slow for another points to parameter sensitivity, which needs a different fix than a missing index.
+In the plans I look for the usual signs: scans on large tables where a seek was expected, large gaps between estimated and actual row counts, key lookups repeated thousands of times, and implicit conversions (a `varchar` column compared to an `nvarchar` parameter is a classic) that can prevent an efficient index seek. EF Core sends string parameters as `nvarchar` unless the property is mapped with `IsUnicode(false)` or `HasColumnType("varchar(...)")`, so this one is easy to introduce without noticing. A plan that is fast for one parameter value and slow for another points to parameter sensitivity, which needs a different fix than a missing index.
 
 ### Wait statistics
 
@@ -43,13 +43,12 @@ The fix is to ask for what you need in one go, ideally as a projection:
 
 ```csharp
 var orders = await db.Orders
-    .AsNoTracking()
     .Where(o => o.Status == OrderStatus.Open)
     .Select(o => new OrderSummary(o.Id, o.PlacedAt, o.Customer.Name))
     .ToListAsync(cancellationToken);
 ```
 
-The projection loads only the columns the page uses. `AsNoTracking` skips change-tracking overhead for read-only queries. When you do need full entities with collections, `Include` (and `AsSplitQuery` when several collections cause a large join) is better than a loop.
+The projection loads only the columns the page uses, and EF Core does not track projected results. When you do need full entities with collections, `Include` (and `AsSplitQuery` when several collections cause a large join) is better than a loop, and for read-only use, `AsNoTracking` skips change-tracking overhead.
 
 ### Missing or misused indexes
 
@@ -93,6 +92,6 @@ A good report lets your team start on the first fix the next day without needing
 
 ## If you would rather have someone do this for you
 
-This process is what my Performance & Architecture Review is built around. It is a fixed-price Engagement: I work through your code and, where available, your production metrics, then deliver the written report and walk your team through it. You can read more on the [services page](/services).
+This process is what my Performance & Architecture Review is built around. It is a fixed-price engagement: I work through your code and, where available, your production metrics, then deliver the written report and walk your team through it. You can read more on the [services page](/services).
 
-If your system has a slow page, a slow job, or a slowdown nobody can explain, the next step is a short Intro Call to talk it through.
+If your system has a slow page, a slow job, or a slowdown nobody can explain, the next step is a short intro call to talk it through.
