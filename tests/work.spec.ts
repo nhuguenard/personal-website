@@ -6,8 +6,12 @@ test('work page has h1 and every project with problem/approach/result', async ({
   await page.goto('/work');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(projects).toHaveLength(3);
-  for (const p of projects) {
-    await expect(page.getByRole('heading', { name: p.title, exact: true })).toBeVisible();
+  for (const title of [
+    'Standardizing CI/CD with reusable GitHub Actions',
+    'Refactoring data-heavy processing for performance and clarity',
+    'Connecting support tickets into a system-level resolution',
+  ]) {
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
   for (const label of ['Problem', 'Approach', 'Result']) {
     await expect(page.getByText(label, { exact: true })).toHaveCount(projects.length);
