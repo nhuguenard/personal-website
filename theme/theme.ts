@@ -2,18 +2,25 @@
 
 import { createTheme } from '@mui/material/styles';
 
-const shared = {
-  primary: '#6366F1',
-  primaryLight: '#818CF8',
-  primaryDark: '#4F46E5',
+// Restrained palette: one deep-indigo accent, everything else neutral slate.
+// `secondary` and `info` are deliberately neutral so legacy page code that
+// reaches for them renders quietly instead of adding extra hues.
+const light = {
+  accent: '#2E3A87',
+  accentLight: '#4A57A6',
+  accentDark: '#1F2866',
+  neutral: '#4B5367',
+  neutralLight: '#6B7385',
+  neutralDark: '#343A4A',
+};
 
-  secondary: '#A855F7',
-  secondaryLight: '#C084FC',
-  secondaryDark: '#9333EA',
-
-  info: '#22D3EE',
-  infoLight: '#67E8F9',
-  infoDark: '#06B6D4',
+const dark = {
+  accent: '#A9B4F2',
+  accentLight: '#C5CCF6',
+  accentDark: '#8593E6',
+  neutral: '#A1A7B6',
+  neutralLight: '#C0C5D0',
+  neutralDark: '#808798',
 };
 
 const theme = createTheme({
@@ -22,63 +29,63 @@ const theme = createTheme({
     light: {
       palette: {
         primary: {
-          main: shared.primary,
-          light: shared.primaryLight,
-          dark: shared.primaryDark,
+          main: light.accent,
+          light: light.accentLight,
+          dark: light.accentDark,
           contrastText: '#FFFFFF',
         },
         secondary: {
-          main: shared.secondary,
-          light: shared.secondaryLight,
-          dark: shared.secondaryDark,
+          main: light.neutral,
+          light: light.neutralLight,
+          dark: light.neutralDark,
           contrastText: '#FFFFFF',
         },
         info: {
-          main: shared.info,
-          light: shared.infoLight,
-          dark: shared.infoDark,
-          contrastText: '#06202A',
+          main: light.neutral,
+          light: light.neutralLight,
+          dark: light.neutralDark,
+          contrastText: '#FFFFFF',
         },
         background: {
-          default: '#F8FAFC',
+          default: '#F6F7F9',
           paper: '#FFFFFF',
         },
         text: {
-          primary: '#0F172A',
-          secondary: '#475569',
+          primary: '#161A2E',
+          secondary: '#4B5367',
         },
-        divider: '#E2E8F0',
+        divider: '#E1E4EA',
       },
     },
     dark: {
       palette: {
         primary: {
-          main: shared.primary,
-          light: shared.primaryLight,
-          dark: shared.primaryDark,
-          contrastText: '#FFFFFF',
+          main: dark.accent,
+          light: dark.accentLight,
+          dark: dark.accentDark,
+          contrastText: '#121630',
         },
         secondary: {
-          main: shared.secondary,
-          light: shared.secondaryLight,
-          dark: shared.secondaryDark,
-          contrastText: '#FFFFFF',
+          main: dark.neutral,
+          light: dark.neutralLight,
+          dark: dark.neutralDark,
+          contrastText: '#10131C',
         },
         info: {
-          main: shared.info,
-          light: shared.infoLight,
-          dark: shared.infoDark,
-          contrastText: '#06202A',
+          main: dark.neutral,
+          light: dark.neutralLight,
+          dark: dark.neutralDark,
+          contrastText: '#10131C',
         },
         background: {
-          default: '#0F172A',
-          paper: '#111827',
+          default: '#10131C',
+          paper: '#161A25',
         },
         text: {
-          primary: '#E2E8F0',
-          secondary: '#94A3B8',
+          primary: '#E7E9EE',
+          secondary: '#A1A7B6',
         },
-        divider: '#1E293B',
+        divider: '#262B38',
       },
     },
   },
@@ -86,18 +93,21 @@ const theme = createTheme({
   typography: {
     fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif',
     h1: {
+      fontSize: 'clamp(2.5rem, 1.75rem + 3.5vw, 4rem)',
       fontFamily: 'var(--font-geist), Geist, var(--font-inter), sans-serif',
       fontWeight: 700,
       letterSpacing: '-0.03em',
       lineHeight: 1.05,
     },
     h2: {
+      fontSize: 'clamp(2rem, 1.5rem + 2vw, 3rem)',
       fontFamily: 'var(--font-geist), Geist, var(--font-inter), sans-serif',
       fontWeight: 700,
       letterSpacing: '-0.025em',
       lineHeight: 1.1,
     },
     h3: {
+      fontSize: 'clamp(1.625rem, 1.375rem + 1vw, 2.25rem)',
       fontFamily: 'var(--font-geist), Geist, var(--font-inter), sans-serif',
       fontWeight: 700,
       letterSpacing: '-0.02em',
@@ -129,7 +139,7 @@ const theme = createTheme({
   },
 
   shape: {
-    borderRadius: 16,
+    borderRadius: 8,
   },
 
   components: {
@@ -137,6 +147,9 @@ const theme = createTheme({
       styleOverrides: {
         body: {
           minHeight: '100vh',
+        },
+        'h1, h2, h3, h4, h5, h6': {
+          overflowWrap: 'break-word',
         },
       },
     },

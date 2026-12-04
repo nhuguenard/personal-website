@@ -9,3 +9,9 @@ export function proxy( req: NextRequest ){
 
   return NextResponse.next();
 }
+
+// Never lowercase Next's own asset URLs: dev chunk names keep source-file casing
+// (e.g. app_HomePageClient_tsx_*.js), and redirecting them breaks hydration.
+export const config = {
+  matcher: ['/((?!_next/).*)'],
+};

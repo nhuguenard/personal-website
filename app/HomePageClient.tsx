@@ -116,8 +116,8 @@ function HeroSection() {
           component="h1"
           sx={{
             position: 'absolute',
-            width: 1,
-            height: 1,
+            width: '1px',
+            height: '1px',
             overflow: 'hidden',
             clip: 'rect(0 0 0 0)',
           }}
@@ -130,6 +130,7 @@ function HeroSection() {
               <Chip
                 label="Principal Software Engineer • Systems Architect • Expert Debugger"
                 color="secondary"
+                variant="outlined"
                 sx={(theme) => ({
                   alignSelf: 'flex-start',
                   fontWeight: 600,
@@ -150,18 +151,7 @@ function HeroSection() {
                   }}
                 >
                   I design and improve{' '}
-                  <Box
-                    component="span"
-                    sx={{
-                      background:
-                        'linear-gradient(135deg, #6366F1 0%, #A855F7 52%, #22D3EE 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text',
-                    }}
-                  >
-                    complex software systems
-                  </Box>{' '}
+                  complex software systems{' '}
                   through architecture, debugging, and performance.
                 </Typography>
 
