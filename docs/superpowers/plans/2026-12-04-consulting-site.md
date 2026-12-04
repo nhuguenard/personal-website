@@ -21,7 +21,7 @@
 - Banned on every public page (case-insensitive): `Principal Software Engineer`, `Principal Software Developer`, `principal-level`, `Staff / Principal`, `staff and principal`, `Upwork`, `freelanc`, `$150`, `View Resume`. ("Principal Software Consultant" is allowed only as the past Configit title.)
 - No Project names an employer's client. No metrics anywhere for now.
 - Visuals are restrained: no gradient text (`background-clip: text`), no grid overlay, and no radial "glow" backgrounds in the page shell or heroes. Keep the light/dark toggle.
-- Cal link comes from `NEXT_PUBLIC_CAL_LINK` (format `user/event`), defaulting to `nickhuguenard/intro-call`.
+- Cal link comes from `NEXT_PUBLIC_CAL_LINK` (format `user/event`), defaulting to `nick-huguenard-qpvvat` (Nick's profile; switch to `nick-huguenard-qpvvat/intro-call` once that event exists).
 
 ## Review Focus
 
@@ -41,7 +41,7 @@
 
 **Interfaces:**
 - Produces, in `lib/site.ts`:
-  - `siteConfig: { name: 'Nick Huguenard'; url: 'https://nickhuguenard.com'; role: 'Independent Consultant'; tagline: string; email: string; linkedin: 'https://www.linkedin.com/in/nickhuguenard'; github: 'https://github.com/nhuguenard'; calLink: string }` (`calLink = process.env.NEXT_PUBLIC_CAL_LINK ?? 'nickhuguenard/intro-call'`; take `email` from the current `ContactPageClient`)
+  - `siteConfig: { name: 'Nick Huguenard'; url: 'https://nickhuguenard.com'; role: 'Independent Consultant'; tagline: string; email: string; linkedin: 'https://www.linkedin.com/in/nickhuguenard'; github: 'https://github.com/nhuguenard'; calLink: string }` (`calLink = process.env.NEXT_PUBLIC_CAL_LINK ?? 'nick-huguenard-qpvvat'`; take `email` from the current `ContactPageClient`)
   - `primaryCta: { label: 'Book an intro call'; href: '/book' }`
   - `navItems: { label: string; href: string }[]` = Home `/`, Services `/services`, Work `/work`, About `/about`, Blog `/blog`
   - `availability: string` (exact Global Constraints text)
@@ -133,7 +133,7 @@
 - [ ] **Step 1: Write the failing tests** `tests/book.spec.ts`:
   - h1 contains `Book an intro call`. The page contains the exact `availability` text
   - The page contains the intake prompt `What system, and what's hurting?` (shown as on-page guidance next to the embed)
-  - Link `Open the booking page` has `href` `https://cal.com/nickhuguenard/intro-call`
+  - Link `Open the booking page` has `href` `https://cal.com/nick-huguenard-qpvvat`
   - With `page.route('**/cal.com/**', r => r.abort())` and `page.route('**/app.cal.com/**', r => r.abort())`, the fallback link and the form fields Name, Email, Company and Message are still visible (Review Focus 1)
   - Banned phrases are absent from `page.textContent('body')`
 - [ ] **Step 2:** Run it. Expected: FAIL.
