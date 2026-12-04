@@ -98,7 +98,7 @@ const principles = [
   },
 ];
 
-export default function ProjectsPageClient() {
+export default function WorkPageClient() {
   return (
     <Box sx={{ py: { xs: 10, md: 14 } }}>
       <Container maxWidth="lg">
