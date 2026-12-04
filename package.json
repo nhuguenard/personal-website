@@ -6,16 +6,22 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "playwright test",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@calcom/embed-react": "^1.5.3",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@mdx-js/loader": "^3.1.1",
+    "@mdx-js/react": "^3.1.1",
     "@mui/icons-material": "^9.0.0",
-    "@mui/lab": "^9.0.0-beta.2",
     "@mui/material": "^9.0.0",
     "@mui/material-nextjs": "^9.0.0",
+    "@next/mdx": "16.2.3",
+    "@types/mdx": "^2.0.14",
     "@vercel/analytics": "^2.0.1",
     "next": "16.2.3",
     "react": "19.2.4",
@@ -25,6 +31,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -1,44 +1,22 @@
 import type { MetadataRoute } from 'next';
+import { navItems, siteConfig } from '@/lib/site';
+import { posts } from '@/lib/posts';
 
-const baseUrl = 'https://nickhuguenard.com';
+const extraRoutes = ['/book', '/resume'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/experience`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/resume`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    },
-  ];
+  const paths = [...navItems.map((i) => i.href), ...extraRoutes];
+  const pages: MetadataRoute.Sitemap = paths.map((path) => ({
+    url: path === '/' ? siteConfig.url : `${siteConfig.url}${path}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: path === '/' ? 1 : 0.8,
+  }));
+  const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: `${siteConfig.url}/blog/${post.slug}`,
+    lastModified: new Date(`${post.date}T00:00:00Z`),
+    changeFrequency: 'yearly',
+    priority: 0.6,
+  }));
+  return [...pages, ...postEntries];
 }

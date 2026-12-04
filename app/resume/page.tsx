@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { pageMetadata } from '@/lib/metadata';
 import {
   Box,
   Button,
@@ -13,14 +13,10 @@ import {
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 
-export const metadata: Metadata = {
-  title: 'Resume',
-  description:
-    'View the resume of Nick Huguenard, a principal software engineer with experience in C#, .NET, SQL, React, TypeScript, CI/CD, system architecture, and performance optimization.',
-  alternates: {
-    canonical: '/resume',
-  },
-};
+const description =
+  'Resume of Nick Huguenard, Independent Consultant and Senior Software Architect with experience in C#, .NET, SQL, React, TypeScript, CI/CD, system architecture, and performance optimization.';
+
+export const metadata: Metadata = pageMetadata({ title: 'Resume', description, path: '/resume' });
 
 const resumeUrl = '/nick_huguenard_resume.pdf';
 
@@ -36,7 +32,7 @@ export default function Resume() {
               variant="h1"
               sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, maxWidth: 820 }}
             >
-              Principal software engineer focused on architecture, debugging, and performance.
+              Senior software architect focused on architecture, debugging, and performance.
             </Typography>
 
             <Typography

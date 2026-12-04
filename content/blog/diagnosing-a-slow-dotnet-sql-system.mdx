@@ -1,0 +1,97 @@
+When someone tells me their .NET system is slow, the first thing I ask is not "which framework version?" or "can I see the repository?" It is: slow for whom, doing what, and since when?
+
+Here is how I work out what is actually making a .NET and SQL Server system slow, and how I decide what to fix first. None of it is exotic. The value is in doing the steps in order.
+
+## Start from the symptom, not the code
+
+Every slow codebase is full of things that *look* slow: nested loops, repositories that load too much, services calling services. It is tempting to start fixing whatever looks worst. That is usually a mistake. Code that looks inefficient is often not on the path that hurts. So I start with the symptom, stated as precisely as I can get it:
+
+- **Which operation?** "The order search page" is useful. "The app" is not.
+- **For whom?** Every user, or only customers with a lot of data? Only one region or tenant?
+- **When?** All day, during business hours, or only while the nightly import is running?
+- **Since when?** If it got worse recently, the deploy history and data growth over that period are worth more than any profiler.
+
+A precise symptom turns "make it faster" into a question with an answer.
+
+## Measure before changing anything
+
+Once I know which operation hurts, I want to see where its time goes. In a typical .NET and SQL Server system, that means three sources.
+
+### Traces and logs from the application
+
+If there is an APM tool in place (Application Insights, OpenTelemetry, or similar), a distributed trace of one slow request is the most useful single artifact there is. It shows how much time went to SQL, to outbound HTTP calls, and to the application itself, and how many dependency calls were made. Without tracing, structured logs with timings around database and HTTP calls get you most of the way. The question is simple: is the time in the database, in a dependency, or in our own code?
+
+### Query plans and Query Store
+
+If the time is in SQL, I want the actual execution plans, not guesses. Query Store, when enabled, is the best place to start: it keeps query text, plans, and runtime statistics over time, so you can see which queries use the most total duration or CPU and whether a plan changed around the time things got worse.
+
+In the plans I look for the usual signs: scans on large tables where a seek was expected, large gaps between estimated and actual row counts, key lookups repeated thousands of times, and implicit conversions (a `varchar` column compared to an `nvarchar` parameter is a classic) that can prevent an efficient index seek. EF Core sends string parameters as `nvarchar` unless the property is mapped with `IsUnicode(false)` or `HasColumnType("varchar(...)")`, so this one is easy to introduce without noticing. A plan that is fast for one parameter value and slow for another points to parameter sensitivity, which needs a different fix than a missing index.
+
+### Wait statistics
+
+Wait stats show what SQL Server spends its time waiting on. `sys.dm_os_wait_stats` is cumulative since the last restart, so I compare two snapshots taken a known interval apart, ignoring benign background waits. Heavy `PAGEIOLATCH` waits suggest reading a lot from disk, `LCK_M_*` waits suggest blocking, and high `CXPACKET`/`CXCONSUMER` alongside high CPU often means large parallel scans. Wait stats do not tell you which query is responsible, but they tell you what kind of problem to look for.
+
+## The usual suspects
+
+Measurement usually points to one of a handful of causes. These are the ones I check first.
+
+### N+1 data access
+
+A page loads a list of orders, then loads each order's customer separately. With lazy loading in Entity Framework Core this happens silently. Each query is fast on its own, so nothing stands out in the database, but the trace shows dozens or hundreds of nearly identical queries for one request.
+
+The fix is to ask for what you need in one go, ideally as a projection:
+
+```csharp
+var orders = await db.Orders
+    .Where(o => o.Status == OrderStatus.Open)
+    .Select(o => new OrderSummary(o.Id, o.PlacedAt, o.Customer.Name))
+    .ToListAsync(cancellationToken);
+```
+
+The projection loads only the columns the page uses, and EF Core does not track projected results. When you do need full entities with collections, `Include` (and `AsSplitQuery` when several collections cause a large join) is better than a loop, and for read-only use, `AsNoTracking` skips change-tracking overhead.
+
+### Missing or misused indexes
+
+SQL Server's missing-index DMVs (`sys.dm_db_missing_index_details` and related views) are a useful hint list, but only a hint list. They are reset when the server restarts, they do not consider indexes you already have, they often suggest overlapping indexes with long `INCLUDE` lists, and they say nothing about the write cost of a new index. I use them to find candidates, then check each against the actual plans and existing indexes before recommending anything.
+
+Just as often the problem is an index that exists but cannot be used: a function wrapped around the column in a `WHERE` clause, a leading wildcard in a `LIKE`, or the implicit conversion mentioned above.
+
+### Chatty integrations
+
+A request that calls another service once per item, or calls independent services one after another, spends most of its time waiting on the network. Traces make this obvious. The fixes are batching, running independent calls concurrently, or caching reference data that rarely changes. I also check how `HttpClient` is created: making a new one per request instead of using `IHttpClientFactory` or a shared instance can cause socket exhaustion under load.
+
+### Synchronous work that should be queued
+
+Generating a PDF, sending emails, or calling a slow third-party API inside a web request makes the user wait for work they do not need to wait for. A queue and a background worker let the request return quickly and the work be retried on failure. A related problem is blocking on async code with `.Result` or `.Wait()`, which ties up thread-pool threads and can make a system slow down sharply under load even when every individual call is fine.
+
+### Caching gone wrong
+
+Caching is often added to hide a slow query rather than fix it. Then the cache expires, many requests rebuild it at once, and the database gets hit harder than before. Other common issues: caches with no size limit, per-user data cached under a shared key, and invalidation nobody fully understands. Sometimes the right fix is the query, not the cache.
+
+## Ranking fixes by impact versus effort
+
+By now there are usually more findings than anyone can act on at once, so I rank them. For each one I estimate:
+
+- **Impact:** how much it improves the symptom we started from, and how many users or operations it affects.
+- **Effort:** how much work it takes, and how risky the change is.
+- **Confidence:** how sure I am that the measurements support it.
+
+Fixes with high impact and low effort go first. A single index or a rewritten query often lands here. Larger changes, such as moving work onto a queue or reworking a data access layer, go into a plan with an order and a reason. Things that look bad but did not show up in the measurements get noted and left alone.
+
+## What the written findings look like
+
+The output is a written report, not a slide deck, for both the engineers who will make the changes and the manager who decides what to fund. It typically includes:
+
+- The symptoms as we agreed on them, and how they were measured.
+- Each finding: what is happening, the evidence (trace, plan, or wait data), and why it matters.
+- A ranked list of fixes, with impact, effort, and risk for each, and a suggested order.
+- Specific, reviewable recommendations: the query, the index definition, the code change, or the design change.
+- Things I looked at that turned out to be fine, so nobody spends time on them later.
+
+A good report lets your team start on the first fix the next day without needing me in the room.
+
+## If you would rather have someone do this for you
+
+This process is what my Performance & Architecture Review is built around. It is a fixed-price engagement: I work through your code and, where available, your production metrics, then deliver the written report and walk your team through it. You can read more on the [services page](/services).
+
+If your system has a slow page, a slow job, or a slowdown nobody can explain, the next step is a short intro call to talk it through.

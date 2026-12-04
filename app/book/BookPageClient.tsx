@@ -9,7 +9,6 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   Container,
   Grid,
   Stack,
@@ -19,10 +18,12 @@ import {
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
-import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import { sendContactEmail } from '@/app/actions/sendEmail';
 import TurnstileWidget from '@/components/TurnstileWidget';
+import CalEmbed from '@/components/CalEmbed';
+import { availability, siteConfig } from '@/lib/site';
+import { trackConversion } from '@/lib/analytics';
 
 const initialState = {
   success: false,
@@ -30,22 +31,16 @@ const initialState = {
   fieldErrors: {},
 };
 
-export default function Contact() {
+export default function BookPageClient() {
   return (
     <Box sx={{ py: { xs: 10, md: 14 } }}>
       <Container maxWidth="lg">
         <Stack spacing={3} sx={{ mb: { xs: 6, md: 8 } }}>
-          <Chip
-            label="Contact"
-            color="secondary"
-            sx={{ alignSelf: 'flex-start' }}
-          />
-
           <Typography
             variant="h1"
             sx={{ fontSize: { xs: '2.5rem', md: '4rem' }, maxWidth: 780 }}
           >
-            Let’s connect.
+            Book an intro call
           </Typography>
 
           <Typography
@@ -53,71 +48,59 @@ export default function Contact() {
             color="text.secondary"
             sx={{ maxWidth: 760, fontWeight: 400, lineHeight: 1.5 }}
           >
-            I’m open to staff, principal, and architecture-focused opportunities,
-            especially roles involving complex systems, technical leadership, and
-            performance-minded product engineering.
+            A 30-minute intro call to talk through your .NET and SQL system, see
+            whether a Performance &amp; Architecture Review is the right next step,
+            and decide how we would work together.
           </Typography>
         </Stack>
 
+        <Stack spacing={3} sx={{ mb: { xs: 8, md: 10 } }}>
+          <CalEmbed calLink={siteConfig.calLink} />
+          <Typography color="text.secondary">
+            When you book, the form asks: What system, and what&apos;s hurting?
+            A sentence or two is plenty.
+          </Typography>
+          <Typography color="text.secondary" sx={{ maxWidth: 760 }}>
+            {availability}
+          </Typography>
+        </Stack>
+
+        <Typography variant="h4" sx={{ mb: 3 }}>
+          Prefer to write?
+        </Typography>
+
         <Grid container spacing={4}>
           <Grid size={{ xs: 12, md: 5 }}>
-            <Stack spacing={3}>
-              <Card>
-                <CardContent sx={{ p: 3.5 }}>
-                  <Stack spacing={2.5}>
-                    <Typography variant="overline" color="info.main">
-                      Direct contact
-                    </Typography>
+            <Card>
+              <CardContent sx={{ p: 3.5 }}>
+                <Stack spacing={2.5}>
+                  <Typography variant="overline" color="info.main">
+                    Direct contact
+                  </Typography>
 
-                    <ContactRow
-                      icon={<EmailRoundedIcon fontSize="small" />}
-                      label="Email"
-                      value="huguenardnr@gmail.com"
-                      href="mailto:huguenardnr@gmail.com"
-                    />
+                  <ContactRow
+                    icon={<EmailRoundedIcon fontSize="small" />}
+                    label="Email"
+                    value={siteConfig.email}
+                    href={`mailto:${siteConfig.email}`}
+                  />
 
-                    <ContactRow
-                      icon={<LinkedInIcon fontSize="small" />}
-                      label="LinkedIn"
-                      value="linkedin.com/in/nickhuguenard"
-                      href="https://www.linkedin.com/in/nickhuguenard"
-                    />
+                  <ContactRow
+                    icon={<LinkedInIcon fontSize="small" />}
+                    label="LinkedIn"
+                    value="linkedin.com/in/nickhuguenard"
+                    href={siteConfig.linkedin}
+                  />
 
-                    <ContactRow
-                      icon={<GitHubIcon fontSize="small" />}
-                      label="GitHub"
-                      value="github.com/nhuguenard"
-                      href="https://github.com/nhuguenard"
-                    />
-
-                    <ContactRow
-                      icon={<DescriptionRoundedIcon fontSize="small" />}
-                      label="Resume"
-                      value="View resume"
-                      href="/resume"
-                    />
-                  </Stack>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent sx={{ p: 3.5 }}>
-                  <Stack spacing={1.5}>
-                    <Typography variant="overline" color="info.main">
-                      Best fit
-                    </Typography>
-                    <Typography variant="h5">
-                      What I’m most interested in
-                    </Typography>
-                    <Typography color="text.secondary">
-                      Staff and principal-level opportunities where I can contribute
-                      through architecture, full-stack engineering, system design,
-                      debugging, and practical AI-aware product thinking.
-                    </Typography>
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Stack>
+                  <ContactRow
+                    icon={<GitHubIcon fontSize="small" />}
+                    label="GitHub"
+                    value="github.com/nhuguenard"
+                    href={siteConfig.github}
+                  />
+                </Stack>
+              </CardContent>
+            </Card>
           </Grid>
 
           <Grid size={{ xs: 12, md: 7 }}>
@@ -152,10 +135,7 @@ function ContactRow({ icon, label, value, href }: ContactRowProps) {
           alignItems: 'center',
           justifyContent: 'center',
           color: 'info.main',
-          backgroundColor:
-            theme.palette.mode === 'dark'
-              ? 'rgba(34, 211, 238, 0.10)'
-              : 'rgba(34, 211, 238, 0.12)',
+          backgroundColor: 'action.hover',
           border: `1px solid ${theme.palette.divider}`,
         })}
       >
@@ -187,6 +167,14 @@ function ContactRow({ icon, label, value, href }: ContactRowProps) {
 function ContactForm() {
   const [turnstileToken, setTurnstileToken] = React.useState('');
   const [state, formAction, pending] = useActionState(sendContactEmail, initialState);
+  const trackedSuccess = React.useRef(false);
+  React.useEffect(() => {
+    if (state.success && !trackedSuccess.current) {
+      trackedSuccess.current = true;
+      trackConversion('contact_form_submitted');
+    }
+    if (!state.success) trackedSuccess.current = false;
+  }, [state]);
   const handleTurnstileExpire = React.useCallback(() => {
     setTurnstileToken('');
   }, []);
@@ -196,9 +184,9 @@ function ContactForm() {
         <Typography variant="overline" color="info.main">
           Send a message
         </Typography>
-        <Typography variant="h4">Start the conversation</Typography>
+        <Typography variant="h4">Send a note</Typography>
         <Typography color="text.secondary">
-          Reach out about staff, principal, architecture, or consulting opportunities.
+          Tell me about the system and what is hurting. I reply by email.
         </Typography>
       </Stack>
 
@@ -290,9 +278,9 @@ function ContactForm() {
           endIcon={<SendRoundedIcon />}
           disabled={pending || !turnstileToken}
         >
-          {pending ? 'Sending...' : 'Send Message'}
+          {pending ? 'Sending...' : 'Send message'}
         </Button>
-        <Button component={Link} href="mailto:huguenardnr@gmail.com" variant="outlined" color="primary">
+        <Button component={Link} href={`mailto:${siteConfig.email}`} variant="outlined" color="primary">
           Email Directly
         </Button>
       </Stack>

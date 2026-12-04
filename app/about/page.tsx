@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/metadata';
 import AboutPageClient from './AboutPageClient';
 
-export const metadata: Metadata = {
-  title: 'About',
-  description:
-    'Learn more about Nick Huguenard, a principal-level software engineer specializing in system architecture, performance optimization, debugging, and enterprise software.',
-  alternates: {
-    canonical: '/about',
-  },
-};
+const description =
+  'Nick Huguenard is an Independent Consultant and Senior Software Architect with 10+ years in enterprise software: architecture, debugging, and performance.';
+
+export const metadata: Metadata = pageMetadata({ title: 'About', description, path: '/about' });
 
 export default function About() {
   return <AboutPageClient />;

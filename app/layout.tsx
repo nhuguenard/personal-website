@@ -5,6 +5,7 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 
 import ThemeRegistry from '@/components/ThemeRegistry';
 import SiteShell from '@/components/SiteShell';
+import { siteName, siteTitle, siteDescription, ogImages, twitterImages } from '@/lib/metadata';
 import { Analytics } from "@vercel/analytics/next"
 
 const geist = Geist({
@@ -22,37 +23,27 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL('https://nickhuguenard.com'),
   title: {
-    default: 'Nick Huguenard | Principal Software Engineer',
+    default: siteTitle,
     template: '%s | Nick Huguenard',
   },
-  description:
-    'Principal Software Engineer and Systems Architect with 10+ years of experience in C#, .NET, SQL, React, TypeScript, performance optimization, debugging, and enterprise software architecture.',
+  description: siteDescription,
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Nick Huguenard | Principal Software Engineer',
-    description:
-      'Principal Software Engineer specializing in scalable systems, architecture, debugging, and performance optimization.',
+    title: siteTitle,
+    description: siteDescription,
     url: 'https://nickhuguenard.com',
-    siteName: 'Nick Huguenard',
+    siteName,
     type: 'website',
     locale: 'en_US',
-    images: [
-      {
-        url: '/opengraph-image',
-        width: 1200,
-        height: 630,
-        alt: 'Nick Huguenard | Principal Software Engineer',
-      },
-    ],
+    images: ogImages,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nick Huguenard | Principal Software Engineer',
-    description:
-      'Systems Architect focused on scalable software, performance, debugging, and full-stack engineering.',
-    images: ['/opengraph-image'],
+    title: siteTitle,
+    description: siteDescription,
+    images: twitterImages,
   },
 };
 
