@@ -27,3 +27,30 @@ test('book page contains no banned phrases', async ({ page }) => {
   const text = (await page.textContent('body'))!.toLowerCase();
   for (const phrase of bannedPhrases) expect(text).not.toContain(phrase.toLowerCase());
 });
+
+test('booking listener is removed on unmount (no duplicate listeners after client-side revisits)', async ({ page }) => {
+  await page.route('**/cal.com/**', (r) => r.abort());
+  await page.goto('/book');
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  for (let i = 0; i < 2; i++) {
+    await nav.getByRole('link', { name: 'Home', exact: true }).click();
+    await page.waitForURL('**/');
+    await nav.getByRole('link', { name: 'Book an intro call' }).click();
+    await page.waitForURL('**/book');
+    await expect(page.getByRole('link', { name: 'Open the booking page' })).toBeVisible();
+  }
+  await page.waitForTimeout(500);
+  // With the embed script blocked, Cal's loader stub queues every call in window.Cal.q.
+  const live = await page.evaluate(() => {
+    const q = ((window as unknown as { Cal?: { q?: ArrayLike<unknown>[] } }).Cal?.q ?? []) as ArrayLike<unknown>[];
+    let n = 0;
+    for (const call of Array.from(q)) {
+      const arg = call[1] as { action?: string } | undefined;
+      if (arg?.action !== 'bookingSuccessfulV2') continue;
+      if (call[0] === 'on') n++;
+      if (call[0] === 'off') n--;
+    }
+    return n;
+  });
+  expect(live).toBe(1);
+});

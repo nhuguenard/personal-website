@@ -10,20 +10,23 @@ type CalEmbedProps = { calLink: string };
 export default function CalEmbed({ calLink }: CalEmbedProps) {
   React.useEffect(() => {
     let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    // `bookingSuccessful` is deprecated in the installed types; V2 is current.
+    const action = 'bookingSuccessfulV2' as const;
+    const callback = () => trackConversion('intro_call_booked');
     getCalApi()
       .then((cal) => {
         if (cancelled) return;
-        // `bookingSuccessful` is deprecated in the installed types; V2 is current.
-        cal('on', {
-          action: 'bookingSuccessfulV2',
-          callback: () => trackConversion('intro_call_booked'),
-        });
+        // Cal's API is a global singleton, so the listener must be removed on unmount.
+        cal('on', { action, callback });
+        unsubscribe = () => cal('off', { action, callback });
       })
       .catch(() => {
         // Embed script blocked (e.g. ad blocker): the fallback link below still works.
       });
     return () => {
       cancelled = true;
+      unsubscribe?.();
     };
   }, []);
 
