@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import WorkPageClient from './WorkPageClient';
 
+const description =
+  'Selected projects from Nick Huguenard, framed as problem, approach, and result: CI/CD standardization, data-heavy performance refactoring, and system-level support resolution.';
+
 export const metadata: Metadata = {
-  title: 'Projects & Case Studies',
+  title: 'Work',
+  description,
   alternates: { canonical: '/work' },
-  description:
-    'Selected project and case study examples from Nick Huguenard, including CI/CD automation, performance refactoring, system debugging, technical leadership, and enterprise software architecture.',
+  openGraph: { title: 'Work', description, url: '/work' },
+  twitter: { title: 'Work', description },
 };
 
 export default function WorkPage() {
