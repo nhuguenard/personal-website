@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPost, posts } from '@/lib/posts';
+import { pageMetadata } from '@/lib/metadata';
 import PostLayout from './PostLayout';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -16,20 +17,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
-  const url = `/blog/${post.slug}`;
-  return {
+  return pageMetadata({
     title: post.title,
     description: post.description,
-    alternates: { canonical: url },
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      url,
-      type: 'article',
-      publishedTime: post.date,
-    },
-    twitter: { title: post.title, description: post.description },
-  };
+    path: `/blog/${post.slug}`,
+    type: 'article',
+    extra: { publishedTime: post.date },
+  });
 }
 
 export default async function PostPage({ params }: Params) {

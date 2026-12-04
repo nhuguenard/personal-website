@@ -48,7 +48,7 @@ export const offers: Offer[] = [
   {
     id: 'implementation',
     name: 'Implementation',
-    summary: 'Hands-on work to fix the issues the review surfaces, scoped per Engagement.',
+    summary: 'Hands-on work to fix the issues the review surfaces, scoped per engagement.',
     details: [
       'Scoped to the findings you choose to act on',
       'Delivered as code changes your team can review and own',

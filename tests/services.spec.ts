@@ -22,7 +22,7 @@ test('services page has How it works sequence, CTA and .NET copy', async ({ page
   await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
   const steps = page.getByRole('list', { name: 'How it works steps' }).getByRole('listitem');
   await expect(steps).toHaveCount(3);
-  await expect(steps.nth(0)).toContainText('Intro Call');
+  await expect(steps.nth(0)).toContainText('Intro call');
   await expect(steps.nth(1)).toContainText('Performance & Architecture Review');
   await expect(steps.nth(2)).toContainText('Implementation or Fractional Architect');
   await expect(page.getByRole('link', { name: 'Book an intro call' }).first()).toBeVisible();

@@ -44,7 +44,7 @@ export default function Image() {
           </div>
         </div>
 
-        <div style={{ width: '120px', height: '6px', backgroundColor: '#38BDF8' }} />
+        <div style={{ width: '120px', height: '6px', backgroundColor: '#A9B4F2' }} />
       </div>
     ),
     size,

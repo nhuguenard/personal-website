@@ -80,7 +80,7 @@ test('home page has no banned phrases, stale copy or gradient text', async ({ pa
 
 test('home page metadata and JSON-LD', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/^Independent Consultant · \.NET & SQL Architecture and Performance/);
+  await expect(page).toHaveTitle('Nick Huguenard · Independent Consultant — .NET & SQL Architecture and Performance');
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',
     /Independent Consultant/,

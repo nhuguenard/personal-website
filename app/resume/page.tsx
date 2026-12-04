@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/metadata';
 import {
   Box,
   Button,
@@ -15,15 +16,7 @@ import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 const description =
   'Resume of Nick Huguenard, Independent Consultant and Senior Software Architect with experience in C#, .NET, SQL, React, TypeScript, CI/CD, system architecture, and performance optimization.';
 
-export const metadata: Metadata = {
-  title: 'Resume',
-  description,
-  alternates: {
-    canonical: '/resume',
-  },
-  openGraph: { title: 'Resume', description, url: '/resume' },
-  twitter: { title: 'Resume', description },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Resume', description, path: '/resume' });
 
 const resumeUrl = '/nick_huguenard_resume.pdf';
 

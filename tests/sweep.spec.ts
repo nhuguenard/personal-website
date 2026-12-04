@@ -22,7 +22,10 @@ for (const path of paths) {
     for (const p of bannedPhrases) expect(text, `banned: ${p}`).not.toContain(p.toLowerCase());
     expect(parts.join('\n'), 'offer must not be called "Diagnostic"').not.toMatch(/\bDiagnostic\b/);
     expect(title).toBeTruthy();
-    if (path === '/') expect(title).toContain('Independent Consultant');
+    if (path === '/')
+      expect(title).toBe('Nick Huguenard · Independent Consultant — .NET & SQL Architecture and Performance');
+    expect((await attr('meta[property="og:image"]')) ?? '').not.toBe('');
+    expect(await attr('meta[name="twitter:card"]')).toBe('summary_large_image');
     expect(parts[2]).toBeTruthy();
 
     const clipped = await page.evaluate(() =>

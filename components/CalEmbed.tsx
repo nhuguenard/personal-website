@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Cal, { getCalApi } from '@calcom/embed-react';
-import { Box, Link as MuiLink } from '@mui/material';
+import { Box, Link as MuiLink, Typography } from '@mui/material';
 import { trackConversion } from '@/lib/analytics';
 
 type CalEmbedProps = { calLink: string };
@@ -32,10 +32,17 @@ export default function CalEmbed({ calLink }: CalEmbedProps) {
 
   return (
     <Box>
-      <Box sx={{ minHeight: 480 }}>
+      <Box sx={{ minHeight: 480, position: 'relative' }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ position: 'absolute', inset: 0, zIndex: 0 }}
+        >
+          Loading the calendar…
+        </Typography>
         <Cal
           calLink={calLink}
-          style={{ width: '100%', height: '100%', overflow: 'auto' }}
+          style={{ width: '100%', height: '100%', overflow: 'auto', position: 'relative', zIndex: 1 }}
           config={{ layout: 'month_view' }}
         />
       </Box>

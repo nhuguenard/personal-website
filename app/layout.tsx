@@ -5,6 +5,7 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 
 import ThemeRegistry from '@/components/ThemeRegistry';
 import SiteShell from '@/components/SiteShell';
+import { siteName, siteTitle, siteDescription, ogImages, twitterImages } from '@/lib/metadata';
 import { Analytics } from "@vercel/analytics/next"
 
 const geist = Geist({
@@ -18,10 +19,6 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 });
-
-const siteTitle = 'Nick Huguenard | Independent Consultant';
-const siteDescription =
-  'Independent Consultant for .NET and SQL systems architecture and performance. Fixed-scope Performance & Architecture Reviews, Implementation, and Fractional Architect work.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://nickhuguenard.com'),
@@ -37,23 +34,16 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
     url: 'https://nickhuguenard.com',
-    siteName: 'Nick Huguenard',
+    siteName,
     type: 'website',
     locale: 'en_US',
-    images: [
-      {
-        url: '/opengraph-image',
-        width: 1200,
-        height: 630,
-        alt: siteTitle,
-      },
-    ],
+    images: ogImages,
   },
   twitter: {
     card: 'summary_large_image',
     title: siteTitle,
     description: siteDescription,
-    images: ['/opengraph-image'],
+    images: twitterImages,
   },
 };
 

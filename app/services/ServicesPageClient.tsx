@@ -16,11 +16,11 @@ import { offers } from '@/lib/site';
 const [diagnostic, ...followOns] = offers;
 
 const steps = [
-  { title: 'Intro Call', body: 'A 30-minute conversation about your system and what is hurting.' },
+  { title: 'Intro call', body: 'A 30-minute conversation about your system and what is hurting.' },
   { title: diagnostic.name, body: 'A fixed-scope review that ranks what to fix first.' },
   {
     title: 'Implementation or Fractional Architect',
-    body: 'Optional follow-on work, scoped per Engagement.',
+    body: 'Optional follow-on work, scoped per engagement.',
   },
 ];
 
@@ -150,7 +150,7 @@ export default function ServicesPageClient() {
             Not sure which fits?
           </Typography>
           <Typography color="text.secondary">
-            Tell me about your system on an Intro Call and we will decide the next step together.
+            Tell me about your system on an intro call and we will decide the next step together.
           </Typography>
           <BookCtaButton location="services-footer" size="large" />
         </Stack>

@@ -39,8 +39,8 @@ export default function About() {
               </Typography>
               <Typography variant="h5" color="text.secondary" sx={{ maxWidth: 760, fontWeight: 400, lineHeight: 1.5 }}>
                 I’m Nick Huguenard. I have spent 10+ years in enterprise software: architecture, debugging
-                hard problems, and making slow or fragile systems dependable. I work with a small number of
-                Clients on scoped Engagements, starting with a Performance &amp; Architecture Review.
+                hard problems, and making slow or fragile systems dependable. I take on a small number of
+                client engagements, starting with a Performance &amp; Architecture Review.
               </Typography>
             </Stack>
           </Grid>
@@ -115,7 +115,7 @@ export default function About() {
             <Stack spacing={2.5} sx={{ alignItems: 'flex-start' }}>
               <Typography variant="h3">Have a system that needs a second look?</Typography>
               <Typography color="text.secondary">
-                A short Intro Call is the easiest way to find out whether I can help.
+                A short intro call is the easiest way to find out whether I can help.
               </Typography>
               <BookCtaButton location="about-footer" size="large" />
             </Stack>

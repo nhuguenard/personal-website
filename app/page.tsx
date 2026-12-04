@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/metadata';
 import HomePageClient from './HomePageClient';
 import JsonLd from '@/components/JsonLd';
 
@@ -28,17 +29,11 @@ const personJsonLd = {
   ],
 };
 
-const title = 'Independent Consultant · .NET & SQL Architecture and Performance';
+const title = 'Nick Huguenard · Independent Consultant — .NET & SQL Architecture and Performance';
 const description =
   'Nick Huguenard is an independent consultant and software architect. He helps established businesses and growing SaaS teams find what is slowing their .NET and SQL systems down, and fix it.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/' },
-  openGraph: { title, description, url: '/' },
-  twitter: { title, description },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: '/', absoluteTitle: true });
 
 export default function HomePage() {
   return (

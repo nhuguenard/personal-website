@@ -48,7 +48,7 @@ export default function BookPageClient() {
             color="text.secondary"
             sx={{ maxWidth: 760, fontWeight: 400, lineHeight: 1.5 }}
           >
-            A 30-minute Intro Call to talk through your .NET and SQL system, see
+            A 30-minute intro call to talk through your .NET and SQL system, see
             whether a Performance &amp; Architecture Review is the right next step,
             and decide how we would work together.
           </Typography>
@@ -278,9 +278,9 @@ function ContactForm() {
           endIcon={<SendRoundedIcon />}
           disabled={pending || !turnstileToken}
         >
-          {pending ? 'Sending...' : 'Send Message'}
+          {pending ? 'Sending...' : 'Send message'}
         </Button>
-        <Button component={Link} href="mailto:huguenardnr@gmail.com" variant="outlined" color="primary">
+        <Button component={Link} href={`mailto:${siteConfig.email}`} variant="outlined" color="primary">
           Email Directly
         </Button>
       </Stack>
