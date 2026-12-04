@@ -35,7 +35,7 @@ export const offers: Offer[] = [
     id: 'diagnostic',
     name: 'Performance & Architecture Review',
     summary:
-      'A fixed-scope Diagnostic of your .NET and SQL system that tells you what to fix first.',
+      'A fixed-scope review of your .NET and SQL system that tells you what to fix first.',
     priceLabel: 'From $3,000',
     details: [
       'About 2 weeks from kickoff to walkthrough',
@@ -48,7 +48,7 @@ export const offers: Offer[] = [
   {
     id: 'implementation',
     name: 'Implementation',
-    summary: 'Hands-on work to fix the issues a Diagnostic surfaces, scoped per Engagement.',
+    summary: 'Hands-on work to fix the issues the review surfaces, scoped per Engagement.',
     details: [
       'Scoped to the findings you choose to act on',
       'Delivered as code changes your team can review and own',

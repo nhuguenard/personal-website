@@ -19,21 +19,23 @@ const inter = Inter({
   display: 'swap',
 });
 
+const siteTitle = 'Nick Huguenard | Independent Consultant';
+const siteDescription =
+  'Independent Consultant for .NET and SQL systems architecture and performance. Fixed-scope Performance & Architecture Reviews, Implementation, and Fractional Architect work.';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://nickhuguenard.com'),
   title: {
-    default: 'Nick Huguenard | Principal Software Engineer',
+    default: siteTitle,
     template: '%s | Nick Huguenard',
   },
-  description:
-    'Principal Software Engineer and Systems Architect with 10+ years of experience in C#, .NET, SQL, React, TypeScript, performance optimization, debugging, and enterprise software architecture.',
+  description: siteDescription,
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Nick Huguenard | Principal Software Engineer',
-    description:
-      'Principal Software Engineer specializing in scalable systems, architecture, debugging, and performance optimization.',
+    title: siteTitle,
+    description: siteDescription,
     url: 'https://nickhuguenard.com',
     siteName: 'Nick Huguenard',
     type: 'website',
@@ -43,15 +45,14 @@ export const metadata: Metadata = {
         url: '/opengraph-image',
         width: 1200,
         height: 630,
-        alt: 'Nick Huguenard | Principal Software Engineer',
+        alt: siteTitle,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nick Huguenard | Principal Software Engineer',
-    description:
-      'Systems Architect focused on scalable software, performance, debugging, and full-stack engineering.',
+    title: siteTitle,
+    description: siteDescription,
     images: ['/opengraph-image'],
   },
 };

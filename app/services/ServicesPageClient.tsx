@@ -17,7 +17,7 @@ const [diagnostic, ...followOns] = offers;
 
 const steps = [
   { title: 'Intro Call', body: 'A 30-minute conversation about your system and what is hurting.' },
-  { title: diagnostic.name, body: 'A fixed-scope Diagnostic that ranks what to fix first.' },
+  { title: diagnostic.name, body: 'A fixed-scope review that ranks what to fix first.' },
   {
     title: 'Implementation or Fractional Architect',
     body: 'Optional follow-on work, scoped per Engagement.',
