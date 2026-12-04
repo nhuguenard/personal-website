@@ -14,7 +14,9 @@ test('about shows real current role and Configit history', async ({ page }) => {
 test('about links to resume and the booking CTA', async ({ page }) => {
   await page.goto('/about');
   await expect(page.locator('a[href="/resume"]').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Book an intro call' }).first()).toBeVisible();
+  const cta = page.getByRole('link', { name: 'Book an intro call' }).first();
+  await expect(cta).toBeVisible();
+  await expect(cta).toHaveAttribute('href', '/book');
 });
 
 test('about has no banned phrases or job-search language', async ({ page }) => {

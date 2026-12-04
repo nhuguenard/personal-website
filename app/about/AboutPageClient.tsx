@@ -154,6 +154,7 @@ function RoleCard({ role }: { role: Role }) {
               <Chip key={tag} label={tag} size="small" variant="outlined" />
             ))}
           </Stack>
+          {role.highlights.length > 0 ? (
           <Stack component="ul" spacing={0.75} sx={{ m: 0, pl: 2.5 }}>
             {role.highlights.map((h) => (
               <Typography component="li" variant="body2" color="text.secondary" key={h} sx={{ lineHeight: 1.65 }}>
@@ -161,6 +162,7 @@ function RoleCard({ role }: { role: Role }) {
               </Typography>
             ))}
           </Stack>
+          ) : null}
         </Stack>
       </CardContent>
     </Card>

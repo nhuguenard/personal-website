@@ -13,13 +13,9 @@ export const roles: Role[] = [
     company: 'MapLarge',
     role: 'Senior Software Architect',
     dates: '2026 — Present',
-    summary:
-      'Architecture for data-heavy software systems, with a focus on sound design, performance, and maintainability as systems grow.',
-    tags: ['Architecture', 'Data-Heavy Systems', 'Performance'],
-    highlights: [
-      'Own architecture and technical direction for data-intensive systems.',
-      'Balance performance, reliability, and maintainability in design decisions.',
-    ],
+    summary: 'Software architecture for data-intensive systems.',
+    tags: ['Architecture'],
+    highlights: [],
   },
   {
     company: 'Configit, Inc.',
