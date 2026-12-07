@@ -8,7 +8,7 @@ test('book page has heading, availability, intake guidance and fallback link', a
   await expect(page.locator('body')).toContainText("What system, and what's hurting?");
   await expect(page.getByRole('link', { name: 'Open the booking page' })).toHaveAttribute(
     'href',
-    'https://cal.com/nick-huguenard-qpvvat',
+    'https://cal.com/nick-huguenard-qpvvat/intro-call',
   );
 });
 

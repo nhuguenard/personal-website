@@ -6,7 +6,7 @@ export const siteConfig = {
   email: 'huguenardnr@gmail.com',
   linkedin: 'https://www.linkedin.com/in/nickhuguenard',
   github: 'https://github.com/nhuguenard',
-  calLink: process.env.NEXT_PUBLIC_CAL_LINK ?? 'nick-huguenard-qpvvat',
+  calLink: process.env.NEXT_PUBLIC_CAL_LINK ?? 'nick-huguenard-qpvvat/intro-call',
 } as const;
 
 export const primaryCta = { label: 'Book an intro call', href: '/book' } as const;
