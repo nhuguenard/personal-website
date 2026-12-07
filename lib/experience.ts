@@ -27,15 +27,15 @@ export const roles: Role[] = [
     dates: '2023 — 2026',
     logo: '/configit.jpg',
     summary:
-      'Lead customer-facing implementation work, architecture decisions, integration strategy, and complex technical problem solving across enterprise configuration solutions.',
+      'Led customer-facing implementation work, architecture decisions, integration strategy, and complex technical problem solving across enterprise configuration solutions.',
     tags: ['Architecture', 'Enterprise SaaS', 'Integrations', 'Performance'],
     highlights: [
-      'Lead implementation of enterprise configuration platforms for complex customer environments.',
-      'Design scalable architecture for customer-specific solutions involving business rules, integrations, and data-heavy workflows.',
-      'Collaborate with global teams, customers, architects, and stakeholders to translate requirements into maintainable technical direction.',
-      'Debug complex system issues across full-stack environments, including backend logic, SQL, integrations, and frontend workflows.',
-      'Improve reliability, maintainability, and performance of production systems through focused refactoring and architectural improvements.',
-      'Contribute to CI/CD standards, GitHub Actions rollout, SonarCloud scans, test coverage visibility, license checks, and third-party notice automation.',
+      'Led implementation of enterprise configuration platforms for complex customer environments.',
+      'Designed scalable architecture for customer-specific solutions involving business rules, integrations, and data-heavy workflows.',
+      'Collaborated with global teams, customers, architects, and stakeholders to translate requirements into maintainable technical direction.',
+      'Debugged complex system issues across full-stack environments, including backend logic, SQL, integrations, and frontend workflows.',
+      'Improved reliability, maintainability, and performance of production systems through focused refactoring and architectural improvements.',
+      'Contributed to CI/CD standards, GitHub Actions rollout, SonarCloud scans, test coverage visibility, license checks, and third-party notice automation.',
     ],
   },
   {
