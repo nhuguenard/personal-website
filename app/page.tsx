@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/metadata';
 import HomePageClient from './HomePageClient';
 import JsonLd from '@/components/JsonLd';
 
@@ -7,9 +8,9 @@ const personJsonLd = {
   '@type': 'Person',
   name: 'Nick Huguenard',
   url: 'https://nickhuguenard.com',
-  jobTitle: 'Principal Software Engineer',
+  jobTitle: 'Independent Consultant',
   description:
-    'Principal Software Engineer and Systems Architect specializing in C#, .NET, SQL, React, TypeScript, enterprise software architecture, performance optimization, and debugging.',
+    'Independent consultant and software architect who helps established businesses and SaaS teams make slow, fragile C#/.NET and SQL systems fast and dependable again.',
   knowsAbout: [
     'C#',
     '.NET',
@@ -28,11 +29,11 @@ const personJsonLd = {
   ],
 };
 
-export const metadata: Metadata = {
-  title: 'Principal Software Engineer',
-  description:
-    'Nick Huguenard is a principal-level software engineer specializing in system architecture, debugging, performance optimization, and full-stack enterprise software.',
-};
+const title = 'Nick Huguenard · Independent Consultant — .NET & SQL Architecture and Performance';
+const description =
+  'Nick Huguenard is an independent consultant and software architect. He helps established businesses and growing SaaS teams find what is slowing their .NET and SQL systems down, and fix it.';
+
+export const metadata: Metadata = pageMetadata({ title, description, path: '/', absoluteTitle: true });
 
 export default function HomePage() {
   return (

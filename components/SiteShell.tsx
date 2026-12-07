@@ -3,28 +3,17 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Box,
-  Container,
-  Divider,
-  IconButton,
-  Stack,
-  Tooltip,
-  Typography,
-  alpha,
-} from '@mui/material';
+import { Box, Container, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import GitHubIcon from '@mui/icons-material/GitHub';
-import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import FloatingDockNav from '@/components/floatingMenu';
+import { navItems, siteConfig } from '@/lib/site';
 
 const footerLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'Experience', href: '/experience' },
+  ...navItems,
+  { label: 'Book', href: '/book' },
   { label: 'Resume', href: '/resume' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Contact', href: '/contact' },
 ];
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
@@ -32,25 +21,12 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <Box
-      sx={(theme) => ({
+      sx={{
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: 'background.default',
-        backgroundImage:
-          theme.palette.mode === 'dark'
-            ? `
-              radial-gradient(circle at top left, ${alpha(theme.palette.primary.main, 0.18)} 0%, transparent 28%),
-              radial-gradient(circle at top right, ${alpha(theme.palette.secondary.main, 0.14)} 0%, transparent 30%),
-              radial-gradient(circle at bottom center, ${alpha(theme.palette.info.main, 0.10)} 0%, transparent 26%)
-            `
-            : `
-              radial-gradient(circle at top left, ${alpha(theme.palette.primary.main, 0.10)} 0%, transparent 28%),
-              radial-gradient(circle at top right, ${alpha(theme.palette.secondary.main, 0.08)} 0%, transparent 30%),
-              radial-gradient(circle at bottom center, ${alpha(theme.palette.info.main, 0.08)} 0%, transparent 26%)
-            `,
-        backgroundAttachment: 'fixed',
-      })}
+        bgcolor: 'background.default',
+      }}
     >
       <SkipLink />
 
@@ -77,7 +53,7 @@ function SkipLink() {
         zIndex: 9999,
         px: 2,
         py: 1,
-        borderRadius: 2,
+        borderRadius: 1,
         bgcolor: 'background.paper',
         color: 'text.primary',
         transform: 'translateY(-150%)',
@@ -95,64 +71,60 @@ function SkipLink() {
   );
 }
 
+const footerLinkSx = {
+  color: 'text.secondary',
+  textDecoration: 'none',
+  '&:hover': { color: 'primary.main', textDecoration: 'underline' },
+} as const;
+
 function SiteFooter() {
   return (
     <Box
       component="footer"
-      sx={(theme) => ({
-        borderTop: `1px solid ${theme.palette.divider}`,
-        bgcolor:
-          theme.palette.mode === 'dark'
-            ? alpha(theme.palette.background.paper, 0.36)
-            : alpha('#FFFFFF', 0.72),
-        backdropFilter: 'blur(12px)',
-        pb: { xs: 11, md: 12 },
+      sx={{
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         pt: { xs: 5, md: 6 },
-      })}
+        pb: { xs: 11, md: 12 },
+      }}
     >
       <Container maxWidth="lg">
         <Stack spacing={4}>
           <Stack
             direction={{ xs: 'column', md: 'row' }}
-            sx={{ justifyContent: 'space-between', alignItems: {xs: 'flex-start', md: 'center' }}}
+            sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' } }}
             spacing={3}
           >
             <Box>
               <Typography
                 component={Link}
                 href="/"
-                variant="h5"
-                sx={{
-                  fontFamily: 'var(--font-geist), Geist, var(--font-inter), sans-serif',
-                  fontWeight: 700,
-                  letterSpacing: '-0.03em',
-                  color: 'text.primary',
-                  textDecoration: 'none',
-                  '&:hover': { color: 'info.main' },
-                }}
+                variant="h6"
+                sx={{ color: 'text.primary', textDecoration: 'none' }}
               >
-                Nick Huguenard
+                {siteConfig.name}
               </Typography>
-              <Typography color="text.secondary" sx={{ mt: 0.75 }}>
-                Principal Software Engineer • Systems Architect
+              <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+                {`${siteConfig.role} · .NET & SQL systems architecture and performance`}
               </Typography>
             </Box>
 
             <Stack direction="row" spacing={1}>
               <SocialButton
                 label="LinkedIn"
-                href="https://www.linkedin.com/in/nickhuguenard"
+                href={siteConfig.linkedin}
                 icon={<LinkedInIcon fontSize="small" />}
               />
               <SocialButton
                 label="GitHub"
-                href="https://github.com/nhuguenard"
+                href={siteConfig.github}
                 icon={<GitHubIcon fontSize="small" />}
               />
               <SocialButton
                 label="Email"
-                href="mailto:huguenardnr@gmail.com"
-                icon={<EmailRoundedIcon fontSize="small" />}
+                href={`mailto:${siteConfig.email}`}
+                icon={<EmailOutlinedIcon fontSize="small" />}
               />
             </Stack>
           </Stack>
@@ -161,29 +133,25 @@ function SiteFooter() {
 
           <Stack
             direction={{ xs: 'column', md: 'row' }}
-            sx={{ justifyContent: 'space-between', alignItems: {xs: 'flex-start', md: 'center' }}}
+            sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' } }}
             spacing={2.5}
           >
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: { xs: 1.5, md: 2.5 } }} >
+            <Stack
+              component="ul"
+              direction="row"
+              sx={{ flexWrap: 'wrap', gap: { xs: 1.5, md: 2.5 }, listStyle: 'none', m: 0, p: 0 }}
+            >
               {footerLinks.map((item) => (
-                <Typography
-                  key={item.href}
-                  component={Link}
-                  href={item.href}
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    textDecoration: 'none',
-                    '&:hover': { color: 'info.main' },
-                  }}
-                >
-                  {item.label}
-                </Typography>
+                <li key={item.href}>
+                  <Typography component={Link} href={item.href} variant="body2" sx={footerLinkSx}>
+                    {item.label}
+                  </Typography>
+                </li>
               ))}
             </Stack>
 
             <Typography variant="body2" color="text.secondary">
-              © {new Date().getFullYear()} Nick Huguenard. Built with Next.js and Material UI.
+              © {new Date().getFullYear()} {siteConfig.name}
             </Typography>
           </Stack>
         </Stack>
@@ -199,27 +167,22 @@ type SocialButtonProps = {
 };
 
 function SocialButton({ label, href, icon }: SocialButtonProps) {
+  const external = href.startsWith('http');
+
   return (
     <Tooltip title={label} arrow>
       <IconButton
-        component={Link}
+        component="a"
         href={href}
-        target={href.startsWith('http') ? '_blank' : undefined}
-        rel={href.startsWith('http') ? 'noreferrer' : undefined}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noreferrer' : undefined}
         aria-label={label}
-        sx={(theme) => ({
-          border: `1px solid ${theme.palette.divider}`,
+        sx={{
+          border: '1px solid',
+          borderColor: 'divider',
           color: 'text.secondary',
-          bgcolor:
-            theme.palette.mode === 'dark'
-              ? alpha(theme.palette.background.paper, 0.36)
-              : alpha('#FFFFFF', 0.72),
-          '&:hover': {
-            color: 'info.main',
-            borderColor: alpha(theme.palette.info.main, 0.45),
-            bgcolor: alpha(theme.palette.info.main, 0.08),
-          },
-        })}
+          '&:hover': { color: 'primary.main', borderColor: 'primary.main' },
+        }}
       >
         {icon}
       </IconButton>
