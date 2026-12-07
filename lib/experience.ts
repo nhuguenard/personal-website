@@ -13,9 +13,13 @@ export const roles: Role[] = [
     company: 'MapLarge',
     role: 'Senior Software Architect',
     dates: '2026 — Present',
-    summary: 'Software architecture for data-intensive systems.',
-    tags: ['Architecture'],
-    highlights: [],
+    summary:
+      'Architecture, system design, and hands-on development on an established product codebase.',
+    tags: ['Architecture', 'System Design', 'Integrations', 'AI-Assisted Development'],
+    highlights: [
+      'Architecture and system design, application and integration development, code reviews, testing, deployment support, and coordination across teams.',
+      'Use AI coding agents as part of the day-to-day development workflow while implementing and iterating on software changes.',
+    ],
   },
   {
     company: 'Configit, Inc.',
