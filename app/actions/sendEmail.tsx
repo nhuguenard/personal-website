@@ -2,6 +2,7 @@
 
 import { Resend } from 'resend';
 import { contactSchema } from '@/lib/contact-schema';
+import { escapeHtml, messageToHtml } from '@/lib/contact-email';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -106,7 +107,7 @@ export async function sendContactEmail(
         <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
         <p><strong>Company:</strong> ${escapeHtml(data.company || 'N/A')}</p>
         <p><strong>Message:</strong></p>
-        <p>${escapeHtml(data.message).replace(/\\n/g, '<br />')}</p>
+        <p>${messageToHtml(data.message)}</p>
       `,
     });
 
@@ -122,13 +123,4 @@ export async function sendContactEmail(
       message: 'Something went wrong while sending your message.',
     };
   }
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('\"', '&quot;')
-    .replaceAll("\'", '&#039;');
 }
