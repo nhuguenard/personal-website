@@ -52,20 +52,22 @@ test('first post renders with registry title and ends with the CTA', async ({ pa
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', meta.title);
 });
 
-test('first post copy follows the content rules', async ({ page }) => {
-  await page.goto(`/blog/${firstSlug}`);
-  const text = await page.locator('body').innerText();
-  const lower = text.toLowerCase();
-  for (const phrase of bannedPhrases) expect(lower).not.toContain(phrase.toLowerCase());
-  for (const word of ['diagnostic', 'audit', 'freelancer', 'discovery call', 'maplarge', 'configit']) {
-    expect(lower).not.toContain(word);
-  }
-  expect(text).toContain('Performance & Architecture Review');
-  expect(text).not.toMatch(/\d\s?%/);
-  const words = (await page.locator('[data-testid="post-body"]').innerText()).split(/\s+/).filter(Boolean);
-  expect(words.length).toBeGreaterThanOrEqual(900);
-  expect(words.length).toBeLessThanOrEqual(1500);
-});
+for (const post of posts) {
+  test(`${post.slug} copy follows the content rules`, async ({ page }) => {
+    await page.goto(`/blog/${post.slug}`);
+    const text = await page.locator('body').innerText();
+    const lower = text.toLowerCase();
+    for (const phrase of bannedPhrases) expect(lower).not.toContain(phrase.toLowerCase());
+    for (const word of ['diagnostic', 'audit', 'freelancer', 'discovery call', 'maplarge', 'configit']) {
+      expect(lower).not.toContain(word);
+    }
+    expect(text).toContain('Performance & Architecture Review');
+    expect(text).not.toMatch(/\d\s?%/);
+    const words = (await page.locator('[data-testid="post-body"]').innerText()).split(/\s+/).filter(Boolean);
+    expect(words.length).toBeGreaterThanOrEqual(900);
+    expect(words.length).toBeLessThanOrEqual(1500);
+  });
+}
 
 test('unknown blog slug returns 404', async ({ page }) => {
   const res = await page.goto('/blog/does-not-exist');
