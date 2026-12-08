@@ -9,6 +9,13 @@ export type PostMeta = {
 /** Source of truth for blog listing and metadata. Each post lives at content/blog/<slug>.mdx. Newest first. */
 export const posts: PostMeta[] = [
   {
+    slug: 'ef-core-performance-traps',
+    title: 'The EF Core performance traps I check first',
+    description:
+      'N+1 queries, over-fetching, unbounded lists, cartesian joins and type mismatches: the EF Core performance traps I look for first, and how to fix them.',
+    date: '2026-12-08',
+  },
+  {
     slug: 'diagnosing-a-slow-dotnet-sql-system',
     title: 'How I diagnose a slow .NET and SQL system',
     description:

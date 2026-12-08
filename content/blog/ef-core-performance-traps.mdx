@@ -1,0 +1,130 @@
+Entity Framework Core makes data access pleasant to write and easy to get wrong. Most slow EF Core code I look at is not slow because of EF itself. It is slow because the query EF sends is not the query the developer had in mind.
+
+These are the traps I check first, roughly in the order I find them in real systems. Version notes matter here, because EF Core's behaviour has changed between releases.
+
+## First, see what EF actually sends
+
+Every trap below is easier to spot once you can read the generated SQL. In EF Core 5 and later, `LogTo` is the quickest way to get it in development:
+
+```csharp
+protected override void OnConfiguring(DbContextOptionsBuilder options) =>
+    options.LogTo(Console.WriteLine, LogLevel.Information);
+```
+
+In an ASP.NET Core app, make sure the `Microsoft.EntityFrameworkCore.Database.Command` category is logged at `Information`. `EnableSensitiveDataLogging()` adds parameter values to the log; keep it out of production. For a single query, `ToQueryString()` (also EF Core 5+) returns the SQL without running it, which is handy in a test or the debugger.
+
+What I look for in the log: how many commands one request sends, how wide the `SELECT` lists are, and whether any query has no `WHERE` or `TOP`. If the time is in the database but you are not sure which query, start from measurement instead, as I describe in [how I diagnose a slow .NET and SQL system](/blog/diagnosing-a-slow-dotnet-sql-system).
+
+## 1. N+1 queries
+
+The most common trap: one query loads a list, then one more query runs per item. It comes from two places.
+
+**Lazy loading.** In EF Core, lazy loading is off by default. It has to be switched on, usually with the `Microsoft.EntityFrameworkCore.Proxies` package, `UseLazyLoadingProxies()` and `virtual` navigation properties, or by injecting `ILazyLoader` into the entity. Once it is on, touching `order.Customer` inside a loop or a view silently issues a query each time.
+
+**Loops that query.** This needs no configuration at all:
+
+```csharp
+foreach (var order in orders)
+{
+    var customer = await db.Customers.SingleAsync(c => c.Id == order.CustomerId, ct);
+    // ...
+}
+```
+
+In the log, N+1 looks like the same parameterized statement repeated many times in one request, with only the parameter value changing. Each one is fast, so nothing shows up as slow in the database. The fix is to load the related data in the original query with `Include` or, better, a projection, or to load all the needed rows in one query with `Contains` on a list of keys (batch very large key lists).
+
+## 2. Over-fetching
+
+Loading full entities when a page needs three columns means wider rows, more network traffic and more objects to materialize. It also hides which columns a query really depends on, which makes indexing harder. Projecting into a DTO with `Select` fixes this:
+
+```csharp
+var rows = await db.Orders
+    .Where(o => o.CustomerId == customerId)
+    .Select(o => new OrderRow(o.Id, o.PlacedAt, o.Total, o.Customer.Name))
+    .ToListAsync(ct);
+```
+
+Navigation properties used inside the projection become joins, so no `Include` is needed.
+
+## 3. Unbounded queries
+
+A list endpoint with no paging works fine in development and degrades as the table grows. Every query that feeds a list should have an upper bound. Offset paging is the usual start:
+
+```csharp
+var page = await db.Orders
+    .OrderByDescending(o => o.PlacedAt).ThenBy(o => o.Id)
+    .Skip(pageIndex * pageSize)
+    .Take(pageSize)
+    .ToListAsync(ct);
+```
+
+Always order by something unique, or rows can appear on two pages or none. Offset paging gets slower for deep pages, because the database still has to walk past every skipped row. For deep pages or infinite scroll, keyset paging continues from the last row seen, using the same ordering:
+
+```csharp
+var next = await db.Orders
+    .Where(o => o.PlacedAt < lastPlacedAt
+        || (o.PlacedAt == lastPlacedAt && o.Id > lastId))
+    .OrderByDescending(o => o.PlacedAt).ThenBy(o => o.Id)
+    .Take(pageSize)
+    .ToListAsync(ct);
+```
+
+This needs an index on `(PlacedAt DESC, Id)` to seek, and it gives up jumping straight to page N.
+
+## 4. Client-side evaluation and in-memory filtering
+
+Anything after `ToList()` or `AsEnumerable()` runs in your process, not in SQL Server:
+
+```csharp
+// Loads every order, then filters in memory
+var open = db.Orders.ToList().Where(o => o.Status == OrderStatus.Open);
+```
+
+Before EF Core 3.0, EF would also quietly evaluate untranslatable parts of a query on the client and only log a warning. Since 3.0 it throws instead, except in the final `Select`, where client-side evaluation is still allowed. The usual workaround for the exception is to add `AsEnumerable()` or `ToList()` before the failing call, which makes the error go away by pulling every row the query has produced up to that point into memory, often the whole table. The EF docs recommend putting `AsEnumerable()` after the translatable part of the query. When I see that, I look for a translatable form of the filter: a built-in function EF knows how to translate, a computed column, or moving the custom method's logic into the expression.
+
+## 5. Cartesian explosion
+
+Including two or more collection navigations in one query produces a single SQL query with joins whose row count is the product of the collection sizes. The fix, for this query:
+
+```csharp
+var orders = await db.Orders
+    .Include(o => o.Lines)
+    .Include(o => o.Payments)
+    .AsSplitQuery()
+    .ToListAsync(ct);
+```
+
+Without `AsSplitQuery`, an order with many lines and many payments comes back as lines times payments rows, with the order columns repeated on each one. EF Core 5 and later warn about this and offer `AsSplitQuery()`, which sends the root query plus one query per included collection. You can make it the default on the provider options: `UseSqlServer(conn, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))`.
+
+Split queries have costs. They take more round trips. Without a transaction at a suitable isolation level, the separate queries can see data that changed between them. When paging split queries with `Skip`/`Take`, use a fully unique ordering. Without MARS, EF buffers the results of every split query except the last. Often the better fix is a projection that loads only what the page needs.
+
+## 6. Change tracking on read-only queries
+
+By default, entities returned by a query are tracked: EF keeps a snapshot of each one so `SaveChanges` can detect changes. For read-only queries that is wasted memory and CPU. `AsNoTracking()` turns it off for one query, and `UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)` makes it the default for a context.
+
+One detail people miss: EF only tracks entity instances. A projection into a DTO or anonymous type with scalar values is not tracked, so adding `AsNoTracking()` there does nothing. If a projection includes entity instances, those entities are still tracked. No-tracking queries also skip identity resolution, so the same row can come back as duplicate instances; `AsNoTrackingWithIdentityResolution()` (EF Core 5+) exists for when that matters.
+
+## 7. Parameter and type mismatches
+
+On SQL Server, EF Core maps `string` to `nvarchar` and sends string parameters as `nvarchar` unless told otherwise. If the column is actually `varchar`, SQL Server has to convert the column side of the comparison, and that implicit conversion can prevent an efficient index seek, especially with SQL collations. The query plan shows it as a `CONVERT_IMPLICIT` warning. The fix is in the model:
+
+```csharp
+modelBuilder.Entity<Customer>()
+    .Property(c => c.AccountCode)
+    .IsUnicode(false)
+    .HasMaxLength(20);
+```
+
+Make `HasMaxLength` match the real column. If migrations own the schema, check the migration this change generates. Other mismatches, such as a `datetime2` parameter against a legacy `datetime` column, also add conversions. They usually still allow a seek but can distort estimates. Matching the mapping to the real column types is cheap and removes a whole class of surprises.
+
+## A few more worth knowing
+
+- **Bulk updates and deletes.** Loading thousands of entities to change one column, then calling `SaveChanges`, is slow. EF Core 7 added `ExecuteUpdate` and `ExecuteDelete`, which run a single SQL statement. They bypass the change tracker, so tracked entities in the same context are not updated.
+- **Compiled queries.** `EF.CompileAsyncQuery` skips the query cache lookup on hot paths. EF already caches query translation, so the gain is usually small. I reach for it last, after measuring.
+- **DbContext lifetime.** A context should be short-lived: one per request or unit of work, never shared across threads. A long-lived context keeps tracking everything it has loaded and gets slower over time. `AddDbContextPool` reduces the cost of creating contexts in busy apps.
+
+## How I'd check your app
+
+I start with the SQL log for the slowest few requests and count commands per request, which finds N+1 quickly. Then I read the generated SQL for those requests against the actual execution plans, looking for wide selects, missing bounds, cartesian joins and implicit conversions. Finally, I check the model configuration for string mappings and the context setup for tracking defaults and lifetime.
+
+That is a large part of what I do in a Performance & Architecture Review: find which of these traps your system is paying for, and rank the fixes so your team knows where to start. You can read more on the [services page](/services).
